@@ -1,12 +1,16 @@
 import { useSelector } from "@tanstack/react-store";
 import { Store } from "@tanstack/store";
-import { z } from "zod";
+import * as Schema from "effect/Schema";
 import { isBrowser } from "~/lib/environment";
 import { STORAGE_KEYS } from "~/lib/storage-keys";
 
-const customizationStateSchema = z.object({
-	customSystemPrompt: z.string(),
+const customizationStateSchema = Schema.Struct({
+	customSystemPrompt: Schema.String,
 });
+const decodeCustomizationState = Schema.decodeUnknownOption(
+	customizationStateSchema,
+	{ onExcessProperty: "ignore" },
+);
 
 type CustomizationStoreState = {
 	customSystemPrompt: string;
@@ -21,9 +25,9 @@ const getInitialState = (): CustomizationStoreState => {
 	try {
 		const stored = localStorage.getItem(STORAGE_KEY);
 		if (stored) {
-			const result = customizationStateSchema.safeParse(JSON.parse(stored));
-			if (result.success) {
-				return result.data;
+			const result = decodeCustomizationState(JSON.parse(stored));
+			if (result._tag === "Some") {
+				return result.value;
 			}
 		}
 	} catch {

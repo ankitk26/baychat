@@ -1,8 +1,8 @@
-import { useConvexMutation, convexQuery } from "@convex-dev/react-query";
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { confectQuery, useConfectMutation } from "~/lib/confect-query";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./app-tooltip";
 import { Button } from "./ui/button";
 
@@ -13,15 +13,15 @@ type Props = {
 
 export default function SaveMessageButton({ chatId, messageId }: Props) {
 	const { data: isSaved, isPending } = useQuery(
-		convexQuery(api.savedMessages.isMessageSaved, { messageId }),
+		confectQuery(api.savedMessages.isMessageSaved, { messageId }),
 	);
 
 	const saveMutation = useMutation({
-		mutationFn: useConvexMutation(api.savedMessages.saveMessage),
+		mutationFn: useConfectMutation(api.savedMessages.saveMessage),
 	});
 
 	const unsaveMutation = useMutation({
-		mutationFn: useConvexMutation(api.savedMessages.unsaveMessage),
+		mutationFn: useConfectMutation(api.savedMessages.unsaveMessage),
 	});
 
 	const handleToggle = () => {

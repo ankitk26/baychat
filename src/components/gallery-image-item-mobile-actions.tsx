@@ -1,13 +1,13 @@
+import type { Ref } from "@confect/core";
 import {
 	DotsThreeIcon,
 	DownloadIcon,
 	ShareNetworkIcon,
 	TrashIcon,
 } from "@phosphor-icons/react";
-import { api } from "convex/_generated/api";
-import { FunctionReturnType } from "convex/server";
 import { useState } from "react";
 import { useIsMobile } from "~/hooks/use-mobile";
+import { api } from "~/lib/confect-api";
 import DeleteImageDialog from "./delete-image-dialog";
 import { Button } from "./ui/button";
 import {
@@ -18,7 +18,7 @@ import {
 } from "./ui/dropdown-menu";
 
 type Props = {
-	image: FunctionReturnType<typeof api.imageGenerations.getAll>[0];
+	image: Ref.Returns<typeof api.imageGenerations.getAll>[number];
 	handleDownload: () => void;
 	handleShare: () => void;
 };

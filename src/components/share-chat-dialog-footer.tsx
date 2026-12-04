@@ -1,9 +1,9 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { CheckIcon, LinkIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import { useChatActionStore } from "~/stores/chat-actions-store";
 import { Button } from "./ui/button";
 import { DialogClose, DialogFooter } from "./ui/dialog";
@@ -13,7 +13,7 @@ export default function ShareChatDialogFooter() {
 	const [copied, setCopied] = useState(false);
 
 	const { data: sharedUuid, isPending } = useQuery(
-		convexQuery(
+		confectQuery(
 			api.chats.getSharedChatStatus,
 			selectedChat
 				? {

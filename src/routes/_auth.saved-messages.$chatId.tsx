@@ -1,4 +1,3 @@
-import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
 import {
 	ArrowLeftIcon,
 	BookmarkSimpleIcon,
@@ -7,7 +6,6 @@ import {
 } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
 import { toast } from "sonner";
 import { ScrollArea } from "~/components/app-scroll-area";
 import {
@@ -20,6 +18,8 @@ import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
 import UserMessageSkeleton from "~/components/user-message-skeleton";
 import { useContentWidth } from "~/hooks/use-content-width";
+import { api } from "~/lib/confect-api";
+import { confectQuery, useConfectMutation } from "~/lib/confect-query";
 import { cn } from "~/lib/utils";
 
 export const Route = createFileRoute("/_auth/saved-messages/$chatId")({
@@ -29,14 +29,14 @@ export const Route = createFileRoute("/_auth/saved-messages/$chatId")({
 function RouteComponent() {
 	const { chatId } = Route.useParams();
 
-	const { data: chat } = useQuery(convexQuery(api.chats.getChat, { chatId }));
+	const { data: chat } = useQuery(confectQuery(api.chats.getChat, { chatId }));
 
 	const { data: savedMessages, isPending } = useQuery(
-		convexQuery(api.savedMessages.getSavedMessagesByChat, { chatId }),
+		confectQuery(api.savedMessages.getSavedMessagesByChat, { chatId }),
 	);
 
 	const unsaveAllMutation = useMutation({
-		mutationFn: useConvexMutation(api.savedMessages.unsaveAllByChat),
+		mutationFn: useConfectMutation(api.savedMessages.unsaveAllByChat),
 	});
 
 	const handleUnsaveAll = () => {

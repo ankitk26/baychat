@@ -1,12 +1,12 @@
-import { useConvexMutation } from "@convex-dev/react-query";
 import { FloppyDiskIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
+import * as Schema from "effect/Schema";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
 import { useOpenRouterPreference } from "~/hooks/use-openrouter-preference";
 import { useProviderApiKeyStatus } from "~/hooks/use-provider-api-key-status";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import { isBrowser } from "~/lib/environment";
 import { STORAGE_KEYS } from "~/lib/storage-keys";
 import { apiKeyPreferencesStoreActions } from "~/stores/persisted-api-keys-store";
@@ -54,16 +54,19 @@ const keysForm: {
 	},
 ];
 
-const legacySettingsSchema = z.object({
-	persistedApiKeys: z
-		.object({
-			gemini: z.string().optional(),
-			openai: z.string().optional(),
-			anthropic: z.string().optional(),
-			openrouter: z.string().optional(),
-			xai: z.string().optional(),
-		})
-		.optional(),
+const legacySettingsSchema = Schema.Struct({
+	persistedApiKeys: Schema.optional(
+		Schema.Struct({
+			gemini: Schema.optional(Schema.String),
+			openai: Schema.optional(Schema.String),
+			anthropic: Schema.optional(Schema.String),
+			openrouter: Schema.optional(Schema.String),
+			xai: Schema.optional(Schema.String),
+		}),
+	),
+});
+const decodeLegacySettings = Schema.decodeUnknownOption(legacySettingsSchema, {
+	onExcessProperty: "ignore",
 });
 
 export default function ApiKeysForm() {
@@ -84,13 +87,13 @@ export default function ApiKeysForm() {
 		isLoading: isLoadingPreference,
 	} = useOpenRouterPreference();
 	const saveOpenRouterPreference = useMutation({
-		mutationFn: useConvexMutation(api.userSettings.setUseOpenRouter),
+		mutationFn: useConfectMutation(api.userSettings.setUseOpenRouter),
 	});
 	const saveApiKey = useMutation({
-		mutationFn: useConvexMutation(api.providerApiKeys.save),
+		mutationFn: useConfectMutation(api.providerApiKeys.save),
 	});
 	const removeApiKey = useMutation({
-		mutationFn: useConvexMutation(api.providerApiKeys.remove),
+		mutationFn: useConfectMutation(api.providerApiKeys.remove),
 	});
 
 	useEffect(() => {
@@ -134,19 +137,13 @@ export default function ApiKeysForm() {
 		if (!legacyStorage) return;
 
 		legacyMigrationStarted.current = true;
-		let parsed: ReturnType<typeof legacySettingsSchema.safeParse>;
-		try {
-			parsed = legacySettingsSchema.safeParse(JSON.parse(legacyStorage));
-		} catch {
-			localStorage.removeItem(STORAGE_KEYS.apiKeys);
-			return;
-		}
-		if (!parsed.success) {
+		const parsed = decodeLegacySettings(JSON.parse(legacyStorage));
+		if (parsed._tag === "None") {
 			localStorage.removeItem(STORAGE_KEYS.apiKeys);
 			return;
 		}
 
-		const legacyKeys = parsed.data.persistedApiKeys ?? {};
+		const legacyKeys = parsed.value.persistedApiKeys ?? {};
 		const keysToMigrate = keysForm.flatMap(({ provider }) => {
 			const value = legacyKeys[provider]?.trim();
 			return value && !status[provider] ? [{ provider, value }] : [];

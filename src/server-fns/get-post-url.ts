@@ -1,16 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
-import { api } from "convex/_generated/api";
+import * as Effect from "effect/Effect";
 import { fetchAuthMutation } from "~/lib/auth-server";
+import { api, toConvexRef } from "~/lib/confect-api";
 import { getAuthUser } from "./get-auth";
 
-export const getPostUrl = createServerFn({ method: "POST" }).handler(
-	async () => {
-		const authData = await getAuthUser();
-		if (!authData) {
-			throw new Error("Invalid request");
-		}
+export const getPostUrl = createServerFn({ method: "POST" }).handler(() =>
+	Effect.runPromise(
+		Effect.gen(function* () {
+			const authData = yield* Effect.promise(() => getAuthUser());
+			if (!authData) {
+				return yield* Effect.die("Invalid request");
+			}
 
-		const postUrl = await fetchAuthMutation(api.messages.generateUploadUrl);
-		return postUrl;
-	},
+			return yield* Effect.tryPromise(() =>
+				fetchAuthMutation(toConvexRef(api.messages.generateUploadUrl)),
+			);
+		}),
+	),
 );

@@ -1,11 +1,11 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import type { ApiKeyStatus } from "~/types";
 
 export function useProviderApiKeyStatus() {
 	const { data } = useQuery({
-		...convexQuery(api.providerApiKeys.listConfigured, {}),
+		...confectQuery(api.providerApiKeys.listConfigured, {}),
 	});
 	const configuredProviders = new Map(
 		(data ?? []).map(({ provider, maskedHint }) => [provider, maskedHint]),

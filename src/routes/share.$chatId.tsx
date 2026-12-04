@@ -1,10 +1,10 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
 import { AppSidebar } from "~/components/app-sidebar";
 import ReadOnlyChatMessages from "~/components/read-only-chat-messages";
 import { ThemeToggler } from "~/components/theme-toggle";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import { authQueryOptions } from "~/queries/auth-query";
 
 export const Route = createFileRoute("/share/$chatId")({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/share/$chatId")({
 	},
 	loader: ({ context, params }) => {
 		context.queryClient.ensureQueryData(
-			convexQuery(api.messages.getSharedChatMessages, {
+			confectQuery(api.messages.getSharedChatMessages, {
 				sharedChatUuid: params.chatId,
 			}),
 		);

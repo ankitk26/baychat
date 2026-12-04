@@ -4,7 +4,13 @@
 	"categories": {
 		"correctness": "error"
 	},
-	"ignorePatterns": [".agents/**", "tools/oxlint/anti-slop/**"],
+	"ignorePatterns": [
+		".agents/**",
+		"tools/oxlint/anti-slop/**",
+		"confect/_generated/**",
+		"convex/**",
+		"routeTree.gen.ts"
+	],
 	"jsPlugins": [
 		{
 			"name": "anti-slop",

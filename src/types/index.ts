@@ -1,7 +1,7 @@
 import type { UIMessage, UseChatHelpers } from "@ai-sdk/react";
-import type { api } from "convex/_generated/api";
-import type { FunctionReturnType } from "convex/server";
-import { z } from "zod";
+import type { Ref } from "@confect/core";
+import * as Schema from "effect/Schema";
+import type { api } from "~/lib/confect-api";
 
 // Create type for /api/chat request body's model
 export type Model = {
@@ -49,20 +49,20 @@ export const defaultApiKeys: ApiKeys = {
 export type Provider = keyof ApiKeys;
 export type ApiKeyStatus = Record<Provider, boolean>;
 
-export type SidebarChatType = FunctionReturnType<
+export type SidebarChatType = Ref.Returns<
 	typeof api.chats.getPinnedChats
->[0];
-export type SidebarFolder = FunctionReturnType<
+>[number];
+export type SidebarFolder = Ref.Returns<
 	typeof api.folders.getFoldersWithChats
->[0];
+>[number];
 
-export const messageMetadataSchema = z.object({
-	createdAt: z.number().optional(),
-	modelId: z.string().optional(),
-	modelName: z.string().optional(),
-	totalTokens: z.float64().optional(),
+export const messageMetadataSchema = Schema.Struct({
+	createdAt: Schema.optional(Schema.Number),
+	modelId: Schema.optional(Schema.String),
+	modelName: Schema.optional(Schema.String),
+	totalTokens: Schema.optional(Schema.Number),
 });
-export type MessageMetadata = z.infer<typeof messageMetadataSchema>;
+export type MessageMetadata = typeof messageMetadataSchema.Type;
 // system role not needed for now
 export type CustomUIMessage = Omit<UIMessage<MessageMetadata>, "role"> & {
 	role: "user" | "assistant";

@@ -1,8 +1,8 @@
-import { useConvexMutation } from "@convex-dev/react-query";
 import { useMutation } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import {
 	folderActionStoreActions,
 	useFolderActionStore,
@@ -29,7 +29,7 @@ export default function DeleteFolderAlertDialog() {
 	const [deleteAllChats, setDeleteAllChats] = useState(false);
 
 	const deleteFolderMutation = useMutation({
-		mutationFn: useConvexMutation(api.folders.deleteFolder),
+		mutationFn: useConfectMutation(api.folders.deleteFolder),
 		onSuccess: () => {
 			toast.success("Folder was deleted");
 			folderActionStoreActions.setIsDeleteModalOpen(false);

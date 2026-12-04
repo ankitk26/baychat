@@ -1,7 +1,7 @@
-import { useConvexMutation } from "@convex-dev/react-query";
 import { useMutation } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { type FormEvent, useRef, useState } from "react";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import {
 	folderActionStoreActions,
 	useFolderActionStore,
@@ -26,7 +26,7 @@ export default function AddFolderDialog() {
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const createFolderMutation = useMutation({
-		mutationFn: useConvexMutation(api.folders.createFolder),
+		mutationFn: useConfectMutation(api.folders.createFolder),
 		onSuccess: () => {
 			setFolderTitle("");
 			setTimeout(() => {

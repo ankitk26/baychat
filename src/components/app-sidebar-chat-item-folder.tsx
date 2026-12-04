@@ -1,9 +1,9 @@
-import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
 import { FolderOpenIcon } from "@phosphor-icons/react";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { confectQuery, useConfectMutation } from "~/lib/confect-query";
 import type { SidebarChatType } from "~/types";
 import {
 	DropdownMenuItem,
@@ -19,11 +19,11 @@ type Props = {
 
 export default function AppSidebarChatItemFolder(props: Props) {
 	const { data: folders } = useSuspenseQuery(
-		convexQuery(api.folders.getFolders, {}),
+		confectQuery(api.folders.getFolders, {}),
 	);
 
 	const updateChatFolderMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.updateChatFolder),
+		mutationFn: useConfectMutation(api.chats.updateChatFolder),
 		onError: () => {
 			toast.error("Could not update chat folder", {
 				description: "Please try again later",

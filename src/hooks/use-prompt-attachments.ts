@@ -1,5 +1,7 @@
 import type { FileUIPart } from "ai";
 import type { Id } from "convex/_generated/dataModel";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 import type { ChangeEvent } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -76,13 +78,20 @@ type UploadedAttachment = {
 
 // Generate a local preview immediately because persisted file URLs are resolved later.
 const fileToDataUrl = (file: File) =>
-	new Promise<string>((resolve, reject) => {
+	Effect.callback<string, Error>((resume) => {
 		const reader = new FileReader();
 		// SAFETY: readAsDataURL always produces a string result.
-		reader.onload = () => resolve(reader.result as string);
-		reader.onerror = () => reject(reader.error);
+		reader.onload = () => resume(Effect.succeed(reader.result as string));
+		reader.onerror = () =>
+			resume(Effect.fail(reader.error ?? new Error("File read failed")));
 		reader.readAsDataURL(file);
 	});
+
+const uploadedAttachmentSchema = Schema.Struct({ storageId: Schema.String });
+const decodeUploadedAttachment = Schema.decodeUnknownOption(
+	uploadedAttachmentSchema,
+	{ onExcessProperty: "ignore" },
+);
 
 // Fall back to extensions because browser MIME types are inconsistent for text files.
 const getFileExtension = (filename: string) => {
@@ -192,23 +201,29 @@ export function usePromptAttachments(openRouterModelId: string) {
 			return;
 		}
 
-		const nextAttachments = await Promise.all(
-			validFiles.map(async (file) => {
-				const mediaType = inferMediaType(file);
-				// Capture text once up front so prompt construction does not depend on later file reads.
-				const textContent = isTextAttachment(file, mediaType)
-					? await file.text()
-					: undefined;
+		const nextAttachments = await Effect.runPromise(
+			Effect.all(
+				validFiles.map((file) =>
+					Effect.gen(function* () {
+						const mediaType = inferMediaType(file);
+						// Capture text once up front so prompt construction does not depend on later file reads.
+						const textContent = isTextAttachment(file, mediaType)
+							? yield* Effect.tryPromise(() => file.text())
+							: undefined;
 
-				return {
-					file,
-					filename: file.name,
-					mediaType,
-					size: file.size,
-					previewUrl: await fileToDataUrl(file),
-					textContent,
-				};
-			}),
+						const previewUrl = yield* fileToDataUrl(file);
+
+						return {
+							file,
+							filename: file.name,
+							mediaType,
+							size: file.size,
+							previewUrl,
+							textContent,
+						};
+					}),
+				),
+			),
 		);
 
 		setAttachments((current) => [...current, ...nextAttachments]);
@@ -263,39 +278,61 @@ export function usePromptAttachments(openRouterModelId: string) {
 
 		setIsUploading(true);
 
+		const uploadProgram = Effect.gen(function* () {
+			const uploadedAttachments: UploadedAttachment[] = yield* Effect.all(
+				attachments.map((attachment) =>
+					Effect.gen(function* () {
+						// Each file gets its own upload URL so storage authorization stays scoped to that upload.
+						const uploadUrl = yield* Effect.promise(() => getPostUrl());
+						const uploadResponse = yield* Effect.tryPromise(() =>
+							fetch(uploadUrl, {
+								method: "POST",
+								headers: {
+									"Content-Type": attachment.mediaType,
+								},
+								body: attachment.file,
+							}),
+						);
+
+						if (!uploadResponse.ok) {
+							return yield* Effect.fail(
+								new Error(`Upload failed: ${uploadResponse.status}`),
+							);
+						}
+
+						const decoded = decodeUploadedAttachment(
+							yield* Effect.promise(() => uploadResponse.json()),
+						);
+						if (decoded._tag === "None") {
+							return yield* Effect.fail(
+								new Error("Upload response did not include a storage id"),
+							);
+						}
+
+						// SAFETY: storage ids round-trip through Convex's id format.
+						const storageId = decoded.value.storageId as Id<"_storage">;
+
+						return {
+							filename: attachment.filename,
+							mediaType: attachment.mediaType,
+							previewUrl: attachment.previewUrl,
+							storageId,
+							// Leave URLs empty here because authorized storage URLs are generated on read.
+							storageUrl: "",
+							textContent: attachment.textContent,
+						};
+					}),
+				),
+			);
+
+			return uploadedAttachments;
+		});
+
 		try {
-			const uploadedAttachments: UploadedAttachment[] = await Promise.all(
-				attachments.map(async (attachment) => {
-					// Each file gets its own upload URL so storage authorization stays scoped to that upload.
-					const uploadUrl = await getPostUrl();
-					const uploadResponse = await fetch(uploadUrl, {
-						method: "POST",
-						headers: {
-							"Content-Type": attachment.mediaType,
-						},
-						body: attachment.file,
-					});
-
-					if (!uploadResponse.ok) {
-						throw new Error(`Upload failed: ${uploadResponse.status}`);
-					}
-
-					// SAFETY: the upload endpoint's response body is exactly
-					// { storageId: Id<"_storage"> } on the 200 path.
-					const { storageId } = (await uploadResponse.json()) as {
-						storageId: Id<"_storage">;
-					};
-
-					return {
-						filename: attachment.filename,
-						mediaType: attachment.mediaType,
-						previewUrl: attachment.previewUrl,
-						storageId,
-						// Leave URLs empty here because authorized storage URLs are generated on read.
-						storageUrl: "",
-						textContent: attachment.textContent,
-					};
-				}),
+			const uploadedAttachments = await Effect.runPromise(
+				uploadProgram.pipe(
+					Effect.ensuring(Effect.sync(() => setIsUploading(false))),
+				),
 			);
 
 			return {
@@ -340,8 +377,6 @@ export function usePromptAttachments(openRouterModelId: string) {
 			console.error("Failed to upload attachments:", error);
 			toast.error("Could not upload attachment");
 			throw error;
-		} finally {
-			setIsUploading(false);
 		}
 	};
 

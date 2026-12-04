@@ -1,7 +1,7 @@
-import { useConvexMutation } from "@convex-dev/react-query";
 import { useMutation } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { Id } from "convex/_generated/dataModel";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -25,7 +25,7 @@ export default function DeleteImageDialog({
 	onOpenChange,
 }: Props) {
 	const deleteImageGenerationMutation = useMutation({
-		mutationFn: useConvexMutation(api.imageGenerations.deleteImage),
+		mutationFn: useConfectMutation(api.imageGenerations.deleteImage),
 		onSuccess: () => {
 			onOpenChange(false);
 		},

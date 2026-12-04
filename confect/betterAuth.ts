@@ -1,15 +1,26 @@
-import type { AuthFunctions, GenericCtx } from "@convex-dev/better-auth";
 import { createClient } from "@convex-dev/better-auth";
+import type { AuthFunctions, GenericCtx } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
 import { betterAuth } from "better-auth/minimal";
-import { components, internal } from "./_generated/api";
-import type { DataModel } from "./_generated/dataModel";
-import { query } from "./_generated/server";
-import authConfig from "./auth.config";
+import { anyApi } from "convex/server";
+import type { DataModel } from "../convex/_generated/dataModel";
+import { query } from "../convex/_generated/server";
+import { components } from "./_generated/components";
+import authConfig from "./auth";
 
 const siteUrl = process.env.SITE_URL!;
 
-const authFunctions: AuthFunctions = internal.auth;
+// The component invokes these app-side internal mutations (registered by
+// `triggersApi()` below) to sync its user documents into the app's users
+// table.
+// SAFETY: anyApi builds the same "betterAuth/onCreate" style function
+// references the generated api would; the component invokes these app-side
+// internal mutations registered by triggersApi() below.
+const authFunctions: AuthFunctions = {
+	onCreate: anyApi.betterAuth.onCreate,
+	onUpdate: anyApi.betterAuth.onUpdate,
+	onDelete: anyApi.betterAuth.onDelete,
+};
 
 export const authComponent = createClient<DataModel>(components.betterAuth, {
 	authFunctions,
@@ -69,13 +80,10 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
 	});
 };
 
-// Example function for getting the current user
-// Feel free to edit, omit, etc.
+// Returns the signed-in better-auth user document, or null.
 export const getCurrentUser = query({
 	args: {},
-	handler: async (ctx) => {
-		return await authComponent.getAuthUser(ctx);
-	},
+	handler: async (ctx) => await authComponent.getAuthUser(ctx),
 });
 
 export const { onCreate, onUpdate, onDelete } = authComponent.triggersApi();

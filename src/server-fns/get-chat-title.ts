@@ -5,7 +5,10 @@ import { createXai } from "@ai-sdk/xai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { createServerFn } from "@tanstack/react-start";
 import { generateText } from "ai";
-import { z } from "zod";
+import * as Cause from "effect/Cause";
+import * as Config from "effect/Config";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 import { getProviderApiKey } from "~/lib/provider-api-keys.server";
 import { getAuthUser } from "~/server-fns/get-auth";
 import type { Provider } from "~/types";
@@ -23,10 +26,13 @@ const buildTitlePrompt = (userMessage: string) =>
 	"\n'''\n\n" +
 	"Return only the title.";
 
+// Cheap, widely available title model for OpenRouter routing.
+const TITLE_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
+
 const titleModelForKey = (provider: Provider, apiKey: string) => {
 	switch (provider) {
 		case "openrouter":
-			return createOpenRouter({ apiKey }).chat("google/gemini-2.5-flash");
+			return createOpenRouter({ apiKey }).chat(TITLE_OPENROUTER_MODEL);
 		case "gemini":
 			return createGoogleGenerativeAI({ apiKey })("gemini-2.5-flash");
 		case "anthropic":
@@ -38,56 +44,102 @@ const titleModelForKey = (provider: Provider, apiKey: string) => {
 	}
 };
 
-const resolveTitleModel = async (authId: string, useOpenRouter: boolean) => {
-	if (useOpenRouter) {
-		const openRouterKey = await getProviderApiKey(authId, "openrouter");
-		if (openRouterKey?.trim()) {
-			return titleModelForKey("openrouter", openRouterKey);
+class ChatTitleError extends Error {}
+
+const resolveTitleModel = (authId: string, useOpenRouter: boolean) =>
+	Effect.gen(function* () {
+		if (useOpenRouter) {
+			const openRouterKey = yield* Effect.tryPromise(() =>
+				getProviderApiKey(authId, "openrouter"),
+			).pipe(Effect.catch(() => Effect.succeed(null)));
+			if (openRouterKey?.trim()) {
+				return titleModelForKey("openrouter", openRouterKey);
+			}
 		}
-	}
 
-	for (const provider of ["gemini", "anthropic", "xai", "openai"] as const) {
-		const apiKey = await getProviderApiKey(authId, provider);
-		if (apiKey?.trim()) return titleModelForKey(provider, apiKey);
-	}
-
-	if (!useOpenRouter) {
-		const openRouterKey = await getProviderApiKey(authId, "openrouter");
-		if (openRouterKey?.trim()) {
-			return titleModelForKey("openrouter", openRouterKey);
+		for (const provider of ["gemini", "anthropic", "xai", "openai"] as const) {
+			const apiKey = yield* Effect.tryPromise(() =>
+				getProviderApiKey(authId, provider),
+			).pipe(Effect.catch(() => Effect.succeed(null)));
+			if (apiKey?.trim()) return titleModelForKey(provider, apiKey);
 		}
-	}
 
-	const titleGenerationKey = process.env.OPENROUTER_CHAT_TITLE_GENERATION_KEY;
-	if (!titleGenerationKey) {
-		throw new Error("Chat title generation is not configured.");
-	}
-	return createOpenRouter({ apiKey: titleGenerationKey }).chat(
-		"google/gemini-2.5-flash",
+		if (!useOpenRouter) {
+			const openRouterKey = yield* Effect.tryPromise(() =>
+				getProviderApiKey(authId, "openrouter"),
+			).pipe(Effect.catch(() => Effect.succeed(null)));
+			if (openRouterKey?.trim()) {
+				return titleModelForKey("openrouter", openRouterKey);
+			}
+		}
+
+		const titleGenerationKey = yield* Config.String(
+			"OPENROUTER_CHAT_TITLE_GENERATION_KEY",
+		).pipe(Effect.option);
+
+		if (titleGenerationKey._tag === "None" || !titleGenerationKey.value) {
+			return yield* Effect.fail(new ChatTitleError("not-configured"));
+		}
+		return titleModelForKey("openrouter", titleGenerationKey.value);
+	}).pipe(
+		Effect.catch((error) =>
+			Effect.fail(
+				error instanceof ChatTitleError
+					? error
+					: new ChatTitleError("resolve-failed"),
+			),
+		),
 	);
-};
+
+const getChatTitleArgs = Schema.Struct({
+	userMessage: Schema.NonEmptyString,
+	useOpenRouter: Schema.Boolean,
+});
 
 export const getChatTitle = createServerFn({ method: "POST" })
-	.validator(
-		z.object({
-			userMessage: z.string().trim().min(1),
-			useOpenRouter: z.boolean(),
-		}),
-	)
-	.handler(async ({ data }) => {
-		const authUser = await getAuthUser();
-		if (!authUser || !authUser._id) {
-			throw new Error("Authentication is required to generate a title.");
-		}
-		const model = await resolveTitleModel(authUser._id, data.useOpenRouter);
-		try {
-			const { text: generatedTitle } = await generateText({
-				model,
-				system: TITLE_SYSTEM_PROMPT,
-				prompt: buildTitlePrompt(data.userMessage),
-			});
-			return generatedTitle;
-		} catch {
-			throw new Error("Could not generate a chat title.");
-		}
-	});
+	.validator(Schema.toStandardSchemaV1(getChatTitleArgs))
+	.handler(({ data }) =>
+		Effect.runPromise(
+			Effect.gen(function* () {
+				const authUser = yield* Effect.promise(() => getAuthUser());
+				if (!authUser || !authUser._id) {
+					return yield* Effect.fail(new ChatTitleError("unauthenticated"));
+				}
+
+				const model = yield* resolveTitleModel(
+					authUser._id,
+					data.useOpenRouter,
+				);
+
+				const { text: generatedTitle } = yield* Effect.tryPromise(() =>
+					generateText({
+						model,
+						system: TITLE_SYSTEM_PROMPT,
+						prompt: buildTitlePrompt(data.userMessage),
+					}),
+				).pipe(
+					Effect.catchCause((cause) =>
+						Effect.logError(
+							"[chat-title] generateText failed:\n" + Cause.pretty(cause),
+						).pipe(
+							Effect.andThen(
+								Effect.fail(new ChatTitleError("generation-failed")),
+							),
+						),
+					),
+				);
+
+				return generatedTitle;
+			}).pipe(
+				// Keep the thrown-message contract the client relies on, but log
+				// the full failure cause for diagnosis first.
+				Effect.catchCause((cause) =>
+					Effect.logError(
+						"[chat-title] request failed:\n" + Cause.pretty(cause),
+					).pipe(
+						Effect.andThen(Effect.die("Could not generate a chat title.")),
+					),
+				),
+			),
+		),
+	);

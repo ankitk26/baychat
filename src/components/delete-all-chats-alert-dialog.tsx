@@ -1,10 +1,10 @@
-import { useConvexMutation } from "@convex-dev/react-query";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import { useSharedChatContext } from "~/providers/chat-provider";
 import {
 	AlertDialog,
@@ -25,7 +25,7 @@ export default function DeleteAllChatsAlertDialog() {
 	const navigate = useNavigate();
 
 	const deleteAllChatsMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.deleteAll),
+		mutationFn: useConfectMutation(api.chats.deleteAll),
 		onSuccess: () => {
 			toast.success("All messages deleted");
 			clearChat();

@@ -1,13 +1,13 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import { formatTokens } from "~/lib/format-tokens";
 import ModelProviderIcon from "./model-provider-icon";
 import { Skeleton } from "./ui/skeleton";
 
 export default function TokenUsageByModel() {
 	const { data: tokenUsage, isPending } = useQuery(
-		convexQuery(api.messages.tokensByModel, {}),
+		confectQuery(api.messages.tokensByModel, {}),
 	);
 
 	if (isPending) {

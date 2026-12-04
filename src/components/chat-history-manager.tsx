@@ -1,8 +1,8 @@
-import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { confectQuery, useConfectMutation } from "~/lib/confect-query";
 import { groupChatsByDate } from "~/lib/group-chats-by-date";
 import {
 	chatHistorySelectionActions,
@@ -28,15 +28,15 @@ export default function ChatHistoryManager() {
 	const searchQuery = useChatHistorySelectionStore((s) => s.searchQuery);
 
 	const { data: chats = [], isLoading } = useQuery(
-		convexQuery(api.chats.getChats, {}),
+		confectQuery(api.chats.getChats, {}),
 	);
 
 	const { data: archivedChats = [] } = useQuery(
-		convexQuery(api.chats.getArchivedChats, {}),
+		confectQuery(api.chats.getArchivedChats, {}),
 	);
 
 	const deleteChatMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.deleteChat),
+		mutationFn: useConfectMutation(api.chats.deleteChat),
 		onSuccess: () => {
 			toast.success("Chat deleted");
 			chatHistorySelectionActions.clearChatSelection();
@@ -49,7 +49,7 @@ export default function ChatHistoryManager() {
 	});
 
 	const toggleArchiveMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.toggleChatArchive),
+		mutationFn: useConfectMutation(api.chats.toggleChatArchive),
 		onSuccess: (wasArchived) => {
 			toast.success(wasArchived ? "Chat unarchived" : "Chat archived");
 			if (wasArchived) {
@@ -66,7 +66,7 @@ export default function ChatHistoryManager() {
 	});
 
 	const archiveAllMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.archiveAll),
+		mutationFn: useConfectMutation(api.chats.archiveAll),
 		onSuccess: () => {
 			toast.success("Chats archived");
 			chatHistorySelectionActions.clearChatSelection();
@@ -79,7 +79,7 @@ export default function ChatHistoryManager() {
 	});
 
 	const unarchiveAllMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.unarchiveAll),
+		mutationFn: useConfectMutation(api.chats.unarchiveAll),
 		onSuccess: () => {
 			toast.success("Chats unarchived");
 			chatHistorySelectionActions.clearArchivedChatSelection();
@@ -92,13 +92,13 @@ export default function ChatHistoryManager() {
 	});
 
 	const filteredChats = !searchQuery.trim()
-		? chats
+		? [...chats]
 		: chats.filter((chat) =>
 				chat.title.toLowerCase().includes(searchQuery.toLowerCase()),
 			);
 
 	const groupedChats = groupChatsByDate(filteredChats);
-	const groupedArchived = groupChatsByDate(archivedChats);
+	const groupedArchived = groupChatsByDate([...archivedChats]);
 
 	const isAllSelected =
 		filteredChats.length > 0 && selectedChatIds.length === filteredChats.length;

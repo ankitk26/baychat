@@ -1,9 +1,7 @@
 import type { UseChatHelpers } from "@ai-sdk/react";
-import { useConvexMutation } from "@convex-dev/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import type { ChatStatus } from "ai";
-import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import type { ClipboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +10,8 @@ import { useIsDesktop } from "~/hooks/use-desktop";
 import { useOpenRouterPreference } from "~/hooks/use-openrouter-preference";
 import { usePromptAttachments } from "~/hooks/use-prompt-attachments";
 import { buildUserMessageParts } from "~/lib/build-user-message-parts";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import { generateRandomUUID } from "~/lib/generate-random-uuid";
 import { cn } from "~/lib/utils";
 import { getChatTitle } from "~/server-fns/get-chat-title";
@@ -67,13 +67,13 @@ export default function UserPromptInput(props: Props) {
 	} = usePromptAttachments(selectedModel.openRouterModelId);
 
 	const updateChatTitleMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.updateChatTitle),
+		mutationFn: useConfectMutation(api.chats.updateChatTitle),
 	});
 	const createMessageMutation = useMutation({
-		mutationFn: useConvexMutation(api.messages.createMessage),
+		mutationFn: useConfectMutation(api.messages.createMessage),
 	});
 	const createChatMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.createChat),
+		mutationFn: useConfectMutation(api.chats.createChat),
 	});
 
 	const handleChatTitleUpdate = async (dbGeneratedChatId: Id<"chats">) => {

@@ -1,11 +1,11 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { useCallback, useState } from "react";
 import { useOpenRouterPreference } from "~/hooks/use-openrouter-preference";
 import { useProviderApiKeyStatus } from "~/hooks/use-provider-api-key-status";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import { getAccessibleModels } from "~/lib/get-accessible-models";
 import { modelStoreActions, useModelStore } from "~/stores/model-store";
 import ModelProviderIcon from "./model-provider-icon";
@@ -39,7 +39,7 @@ export default function ModelSelector() {
 			apiKeyStatus.anthropic ||
 			apiKeyStatus.xai;
 	const { data: trialUsage } = useQuery({
-		...convexQuery(api.trial.getUsage, {}),
+		...confectQuery(api.trial.getUsage, {}),
 		enabled: !hasOwnKey,
 	});
 	const handleHotkey = useCallback(() => setOpen(true), []);

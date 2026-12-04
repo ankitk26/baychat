@@ -1,11 +1,11 @@
 import type { UseChatHelpers } from "@ai-sdk/react";
-import { useConvexMutation } from "@convex-dev/react-query";
 import { GlobeIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
 import { useOpenRouterPreference } from "~/hooks/use-openrouter-preference";
 import { useProviderApiKeyStatus } from "~/hooks/use-provider-api-key-status";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import { getAccessibleModels } from "~/lib/get-accessible-models";
 import { getModelByOpenRouterId } from "~/lib/get-model-by-id";
 import { useCustomizationStore } from "~/stores/customization-store";
@@ -52,7 +52,7 @@ export default function RetryModelDropdown(props: Props) {
 	);
 
 	const deleteMessagesMutation = useMutation({
-		mutationFn: useConvexMutation(api.messages.deleteMessagesByTimestamp),
+		mutationFn: useConfectMutation(api.messages.deleteMessagesByTimestamp),
 	});
 
 	const handleRetry = async (model: Model) => {

@@ -1,8 +1,8 @@
-import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { confectQuery, useConfectMutation } from "~/lib/confect-query";
 import { useChatActionStore } from "~/stores/chat-actions-store";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
@@ -19,11 +19,11 @@ export default function ShareChatSyncSection() {
 		: "skip";
 
 	const { data: sharedUuid } = useQuery(
-		convexQuery(api.chats.getSharedChatStatus, queryArgs),
+		confectQuery(api.chats.getSharedChatStatus, queryArgs),
 	);
 
 	const syncHistoryMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.syncSharedChat),
+		mutationFn: useConfectMutation(api.chats.syncSharedChat),
 		onSuccess: () => toast.success("Synced chat history"),
 		onError: () => toast.error("Failed to sync chat history"),
 	});

@@ -1,7 +1,7 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { useEffect } from "react";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import {
 	apiKeyPreferencesStoreActions,
 	useApiKeyPreferencesStore,
@@ -12,7 +12,7 @@ export function useOpenRouterPreference() {
 		(state) => state.persistedUseOpenRouter,
 	);
 	const { data, isLoading } = useQuery({
-		...convexQuery(api.userSettings.getUseOpenRouter, {}),
+		...confectQuery(api.userSettings.getUseOpenRouter, {}),
 	});
 	const hasProfilePreference = data !== undefined && data !== null;
 

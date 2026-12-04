@@ -1,12 +1,12 @@
 import type { UseChatHelpers } from "@ai-sdk/react";
-import { useConvexMutation } from "@convex-dev/react-query";
 import { CopyIcon, PencilIcon, PencilSlashIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { memo, useState } from "react";
 import { toast } from "sonner";
 import { useOpenRouterPreference } from "~/hooks/use-openrouter-preference";
 import { buildUserMessageParts } from "~/lib/build-user-message-parts";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import { generateRandomUUID } from "~/lib/generate-random-uuid";
 import { getFilePartsFromMessage } from "~/lib/get-file-parts-from-message";
 import { getMessageContentFromParts } from "~/lib/get-message-content-from-parts";
@@ -52,11 +52,11 @@ export default memo(function UserMessage({
 	);
 
 	const createMessageMutation = useMutation({
-		mutationFn: useConvexMutation(api.messages.createMessage),
+		mutationFn: useConfectMutation(api.messages.createMessage),
 	});
 
 	const deleteMessagesMutation = useMutation({
-		mutationFn: useConvexMutation(api.messages.deleteMessagesByTimestamp),
+		mutationFn: useConfectMutation(api.messages.deleteMessagesByTimestamp),
 	});
 
 	const handleMessageEdit = (input: string) => {

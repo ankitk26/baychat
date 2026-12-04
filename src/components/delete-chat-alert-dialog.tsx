@@ -1,10 +1,10 @@
-import { useConvexMutation, convexQuery } from "@convex-dev/react-query";
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { confectQuery, useConfectMutation } from "~/lib/confect-query";
 import { useSharedChatContext } from "~/providers/chat-provider";
 import {
 	chatActionStoreActions,
@@ -34,7 +34,7 @@ export default function DeleteChatAlertDialog() {
 	// Whether the chat has saved messages decides if the retention
 	// warning + checkbox are shown at all.
 	const { data: savedMessageCount } = useQuery({
-		...convexQuery(api.savedMessages.getSavedMessageCount, {
+		...confectQuery(api.savedMessages.getSavedMessageCount, {
 			chatId: selectedChat?.uuid ?? "",
 		}),
 		enabled: Boolean(selectedChat) && isDeleteModalOpen,
@@ -50,7 +50,7 @@ export default function DeleteChatAlertDialog() {
 	}, [isDeleteModalOpen, selectedChat?._id]);
 
 	const deleteChatMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.deleteChat),
+		mutationFn: useConfectMutation(api.chats.deleteChat),
 		onSuccess: () => {
 			const isCurrentChatOpened = selectedChat?.uuid === chatId;
 			toast.success(

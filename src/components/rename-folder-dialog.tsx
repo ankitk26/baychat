@@ -1,8 +1,8 @@
-import { useConvexMutation } from "@convex-dev/react-query";
 import { useMutation } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import {
 	folderActionStoreActions,
 	useFolderActionStore,
@@ -34,7 +34,7 @@ export default function RenameFolderDialog() {
 	}, [selectedFolder?.title]);
 
 	const renameFolderMutation = useMutation({
-		mutationFn: useConvexMutation(api.folders.renameFolder),
+		mutationFn: useConfectMutation(api.folders.renameFolder),
 		onSuccess: () => {
 			toast.success("Folder renamed");
 		},

@@ -37,7 +37,7 @@ export default function AppSidebarFooter() {
 								{(authUser?.name ?? "")
 									.split(" ")
 									.slice(0, 2)
-									.map((namePart) => namePart.charAt(0))
+									.map((namePart: string) => namePart.charAt(0))
 									.join("")}
 							</AvatarFallback>
 						</Avatar>

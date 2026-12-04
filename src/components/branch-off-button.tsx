@@ -1,15 +1,11 @@
 import type { UseChatHelpers } from "@ai-sdk/react";
-import { useConvexMutation } from "@convex-dev/react-query";
-import {
-	KeyIcon,
-	ArrowClockwiseIcon,
-	GitBranchIcon,
-} from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, GitBranchIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
 import { useOpenRouterPreference } from "~/hooks/use-openrouter-preference";
 import { useProviderApiKeyStatus } from "~/hooks/use-provider-api-key-status";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import { generateRandomUUID } from "~/lib/generate-random-uuid";
 import { getAccessibleModels } from "~/lib/get-accessible-models";
 import { useSharedChatContext } from "~/providers/chat-provider";
@@ -18,8 +14,8 @@ import { modelStoreActions, useModelStore } from "~/stores/model-store";
 import type { CustomUIMessage, Model } from "~/types";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./app-tooltip";
 import { DropdownMenuSeparatorWithText } from "./dropdown-menu-separator-with-text";
-import ModelInputIndicators from "./model-input-indicators";
 import ModelProviderIcon from "./model-provider-icon";
+import ProviderModelList from "./provider-model-list";
 import { Button } from "./ui/button";
 import {
 	DropdownMenu,
@@ -56,10 +52,10 @@ export default function BranchOffButton({ message, sendMessage }: Props) {
 	);
 
 	const branchOffChatMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.branchOffChat),
+		mutationFn: useConfectMutation(api.chats.branchOffChat),
 	});
 	const createMessageMutation = useMutation({
-		mutationFn: useConvexMutation(api.messages.createMessage),
+		mutationFn: useConfectMutation(api.messages.createMessage),
 	});
 
 	const handleBranchOff = (model: Model | null = null) => {
@@ -151,24 +147,11 @@ export default function BranchOffButton({ message, sendMessage }: Props) {
 							{provider.provider}
 						</DropdownMenuSubTrigger>
 						<DropdownMenuPortal>
-							<DropdownMenuSubContent className="mx-2 w-60">
-								{provider.models.map((model) => (
-									<DropdownMenuItem
-										className="py-2.5 text-xs whitespace-nowrap"
-										disabled={!model.isAvailable}
-										key={model.modelId}
-										onClick={() => handleBranchOff(model)}
-									>
-										<ModelProviderIcon provider={provider.key} />
-										{model.name}
-										<span className="ml-auto flex items-center gap-0.5">
-											<ModelInputIndicators
-												openRouterModelId={model.openRouterModelId}
-											/>
-											{!model.isAvailable && <KeyIcon className="size-3" />}
-										</span>
-									</DropdownMenuItem>
-								))}
+							<DropdownMenuSubContent className="mx-2 w-max">
+								<ProviderModelList
+									models={provider.models}
+									onSelect={handleBranchOff}
+								/>
 							</DropdownMenuSubContent>
 						</DropdownMenuPortal>
 					</DropdownMenuSub>

@@ -1,9 +1,9 @@
 export const defaultSelectedModel = {
-	name: "Gemini 2.5 Flash",
-	openRouterModelId: "google/gemini-2.5-flash",
-	modelId: "gemini-2.5-flash",
+	name: "Gemini 3.8 Flash",
+	openRouterModelId: "google/gemini-3.8-flash",
+	modelId: "gemini-3.8-flash",
 	isFree: true,
-	releasedAt: "2025-06-17",
+	releasedAt: "2026-09-02",
 } as const;
 
 const geminiModels = {
@@ -51,13 +51,6 @@ const geminiModels = {
 			openRouterModelId: "google/gemini-3.7-flash",
 			releasedAt: "2026-08-13",
 			modelId: "gemini-3.7-flash",
-			isFree: false,
-		},
-		{
-			name: "Gemini 3.8 Flash",
-			openRouterModelId: "google/gemini-3.8-flash",
-			releasedAt: "2026-09-02",
-			modelId: "gemini-3.8-flash",
 			isFree: false,
 		},
 		{
@@ -123,13 +116,6 @@ const deepseekModels = {
 	provider: "DeepSeek",
 	key: "deepseek",
 	models: [
-		{
-			name: "DeepSeek R1",
-			openRouterModelId: "deepseek/deepseek-r1",
-			releasedAt: "2025-01-20",
-			modelId: "deepseek/deepseek-r1",
-			isFree: false,
-		},
 		{
 			name: "DeepSeek V3.1",
 			openRouterModelId: "deepseek/deepseek-chat-v3.1",
@@ -340,13 +326,6 @@ const anthropicModels = {
 	provider: "Anthropic",
 	key: "anthropic",
 	models: [
-		{
-			name: "Claude 3 Haiku",
-			openRouterModelId: "anthropic/claude-3-haiku",
-			releasedAt: "2024-03-13",
-			modelId: "claude-3-haiku-20240307",
-			isFree: false,
-		},
 		{
 			name: "Claude Opus 4.6",
 			openRouterModelId: "anthropic/claude-opus-4.6",
@@ -600,13 +579,6 @@ const minimaxModels = {
 	key: "minimax",
 	models: [
 		{
-			name: "MiniMax M2.1",
-			openRouterModelId: "minimax/minimax-m2.1",
-			releasedAt: "2025-12-23",
-			modelId: "minimax/minimax-m2.1",
-			isFree: false,
-		},
-		{
 			name: "MiniMax M2.5",
 			openRouterModelId: "minimax/minimax-m2.5",
 			releasedAt: "2026-02-12",
@@ -648,20 +620,6 @@ const xiaomiModels = {
 	provider: "Xiaomi",
 	key: "xiaomi",
 	models: [
-		{
-			name: "MiMo-V2.5",
-			openRouterModelId: "xiaomi/mimo-v2.5",
-			releasedAt: "2026-04-22",
-			modelId: "xiaomi/mimo-v2.5",
-			isFree: false,
-		},
-		{
-			name: "MiMo-V2.5-Pro",
-			openRouterModelId: "xiaomi/mimo-v2.5-pro",
-			releasedAt: "2026-04-22",
-			modelId: "xiaomi/mimo-v2.5-pro",
-			isFree: false,
-		},
 		{
 			name: "MiMo-V2.6-Flash",
 			openRouterModelId: "xiaomi/mimo-v2.6-flash",
@@ -753,7 +711,7 @@ type AvailableOpenRouterModelId =
 	(typeof allModelProviders)[number]["models"][number]["openRouterModelId"];
 
 export const trialModelIds = [
-	"google/gemini-2.5-flash",
+	"google/gemini-3.8-flash",
 	"google/gemini-2.5-flash-image",
 	"openai/gpt-5.4-nano",
 	"moonshotai/kimi-k2.5",

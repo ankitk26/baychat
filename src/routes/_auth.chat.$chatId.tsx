@@ -1,9 +1,9 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
 import { useMemo } from "react";
 import Chat from "~/components/chat";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import type { CustomUIMessage } from "~/types";
 
 export const Route = createFileRoute("/_auth/chat/$chatId")({
@@ -14,11 +14,11 @@ function RouteComponent() {
 	const { chatId } = Route.useParams();
 
 	const { data: chat, isPending: isChatPending } = useQuery(
-		convexQuery(api.chats.getChat, { chatId }),
+		confectQuery(api.chats.getChat, { chatId }),
 	);
 
 	const { data: messages, isPending: isMessagesPending } = useQuery(
-		convexQuery(api.messages.getMessages, {
+		confectQuery(api.messages.getMessages, {
 			chatId,
 		}),
 	);

@@ -1,23 +1,23 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { ImagesIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
 import GeneratedImageViewer from "~/components/generated-image-viewer";
 import PageShell from "~/components/page-shell";
 import { Skeleton } from "~/components/ui/skeleton";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 
 export const Route = createFileRoute("/_auth/gallery")({
 	component: RouteComponent,
 	loader: async ({ context }) =>
 		context.queryClient.ensureQueryData(
-			convexQuery(api.imageGenerations.getAll),
+			confectQuery(api.imageGenerations.getAll),
 		),
 });
 
 function RouteComponent() {
 	const { data: imageGenerations, isLoading } = useQuery(
-		convexQuery(api.imageGenerations.getAll),
+		confectQuery(api.imageGenerations.getAll),
 	);
 
 	return (

@@ -1,31 +1,38 @@
 import { createServerFn } from "@tanstack/react-start";
-import { api } from "convex/_generated/api";
-import { z } from "zod";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 import { fetchAuthMutation } from "~/lib/auth-server";
+import { api, toConvexRef } from "~/lib/confect-api";
 import { getAuthUser } from "./get-auth";
 
-export const createMessageServerFn = createServerFn({ method: "POST" })
-	.validator(
-		z.object({
-			chatId: z.string(),
-			parts: z.string(),
-			metadata: z.string().default(""),
-			messageId: z.string(),
-		}),
-	)
-	.handler(async ({ data }) => {
-		const authData = await getAuthUser();
-		if (!authData) {
-			throw new Error("Invalid request");
-		}
+const createMessageArgs = Schema.Struct({
+	chatId: Schema.String,
+	parts: Schema.String,
+	metadata: Schema.optional(Schema.String),
+	messageId: Schema.String,
+});
 
-		await fetchAuthMutation(api.messages.createMessage, {
-			messageBody: {
-				chatId: data.chatId,
-				parts: data.parts,
-				role: "assistant",
-				metadata: data.metadata,
-				sourceMessageId: data.messageId,
-			},
-		});
-	});
+export const createMessageServerFn = createServerFn({ method: "POST" })
+	.validator(Schema.toStandardSchemaV1(createMessageArgs))
+	.handler(({ data }) =>
+		Effect.runPromise(
+			Effect.gen(function* () {
+				const authData = yield* Effect.promise(() => getAuthUser());
+				if (!authData) {
+					return yield* Effect.die("Invalid request");
+				}
+
+				yield* Effect.tryPromise(() =>
+					fetchAuthMutation(toConvexRef(api.messages.createMessage), {
+						messageBody: {
+							chatId: data.chatId,
+							parts: data.parts,
+							role: "assistant" as const,
+							metadata: data.metadata ?? "",
+							sourceMessageId: data.messageId,
+						},
+					}),
+				);
+			}),
+		),
+	);

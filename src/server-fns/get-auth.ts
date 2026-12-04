@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { api } from "convex/_generated/api";
 import { fetchAuthQuery } from "~/lib/auth-server";
+import { api, toConvexRef } from "~/lib/confect-api";
 
 export const getAuthUser = createServerFn({ method: "GET" }).handler(
 	async () => {
@@ -10,7 +10,9 @@ export const getAuthUser = createServerFn({ method: "GET" }).handler(
 			throw new Error("No request found");
 		}
 		try {
-			const auth = await fetchAuthQuery(api.auth.getCurrentUser);
+			const auth = await fetchAuthQuery(
+				toConvexRef(api.betterAuth.getCurrentUser),
+			);
 
 			if (!auth) {
 				return null;

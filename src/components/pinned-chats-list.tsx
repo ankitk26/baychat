@@ -1,13 +1,13 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { PushPinIcon } from "@phosphor-icons/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import AppSidebarChatItem from "./app-sidebar-chat-item";
 import { SidebarGroup, SidebarMenu } from "./ui/sidebar";
 
 export default function PinnedChatsList() {
 	const { data: chatsData } = useSuspenseQuery(
-		convexQuery(api.chats.getPinnedChats, {}),
+		confectQuery(api.chats.getPinnedChats, {}),
 	);
 
 	if (chatsData.length === 0) {

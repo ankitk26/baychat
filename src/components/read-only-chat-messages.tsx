@@ -1,8 +1,8 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { LinkBreakIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import { ScrollArea } from "./app-scroll-area";
 import AssistantMessageSkeleton from "./assistant-message-skeleton";
 import ReadOnlyAssistantMessage from "./read-only-assistant-message";
@@ -13,7 +13,9 @@ export default function ReadOnlyChatMessages() {
 	const { chatId } = useParams({ from: "/share/$chatId" });
 
 	const { data, isPending } = useQuery(
-		convexQuery(api.messages.getSharedChatMessages, { sharedChatUuid: chatId }),
+		confectQuery(api.messages.getSharedChatMessages, {
+			sharedChatUuid: chatId,
+		}),
 	);
 
 	if (!(isPending || data)) {

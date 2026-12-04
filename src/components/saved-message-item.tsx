@@ -1,12 +1,12 @@
-import { api } from "convex/_generated/api";
-import type { FunctionReturnType } from "convex/server";
+import type { Ref } from "@confect/core";
 import ReadOnlyAssistantMessage from "~/components/read-only-assistant-message";
 import ReadOnlyUserMessage from "~/components/read-only-user-message";
 import SaveMessageButton from "~/components/save-message-button";
+import { api } from "~/lib/confect-api";
 
-type SavedMessage = FunctionReturnType<
+type SavedMessage = Ref.Returns<
 	typeof api.savedMessages.getSavedMessagesByChat
->[0];
+>[number];
 
 type Props = {
 	savedMessage: SavedMessage;

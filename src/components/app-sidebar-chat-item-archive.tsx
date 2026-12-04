@@ -1,8 +1,8 @@
-import { useConvexMutation } from "@convex-dev/react-query";
 import { ArchiveBoxIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import type { SidebarChatType } from "~/types";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
 
@@ -12,7 +12,7 @@ type Props = {
 
 export default function AppSidebarChatItemArchive(props: Props) {
 	const toggleChatArchiveMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.toggleChatArchive),
+		mutationFn: useConfectMutation(api.chats.toggleChatArchive),
 		onSuccess: (wasArchived) => {
 			toast.success(wasArchived ? "Chat unarchived" : "Chat archived");
 		},

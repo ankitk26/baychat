@@ -1,8 +1,8 @@
-import { useConvexMutation } from "@convex-dev/react-query";
 import { useMutation } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import {
 	chatActionStoreActions,
 	useChatActionStore,
@@ -33,7 +33,7 @@ export default function ChatRenameDialog() {
 	}, [selectedChat?.title]);
 
 	const renameChatMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.updateChatTitle),
+		mutationFn: useConfectMutation(api.chats.updateChatTitle),
 		onSuccess: () => {
 			toast.success("Chat renamed");
 		},

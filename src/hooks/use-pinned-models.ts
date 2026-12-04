@@ -1,8 +1,8 @@
-import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
+import { api } from "~/lib/confect-api";
+import { confectQuery, useConfectMutation } from "~/lib/confect-query";
 
-const pinnedModelsQuery = convexQuery(api.pinnedModels.getPinnedModelIds, {});
+const pinnedModelsQuery = confectQuery(api.pinnedModels.getPinnedModelIds, {});
 
 export function usePinnedModels() {
 	const queryClient = useQueryClient();
@@ -15,7 +15,7 @@ export function usePinnedModels() {
 		{ modelId: string },
 		{ previousPinnedIds: string[] }
 	>({
-		mutationFn: useConvexMutation(api.pinnedModels.togglePinnedModel),
+		mutationFn: useConfectMutation(api.pinnedModels.togglePinnedModel),
 		onMutate: async ({ modelId }) => {
 			await queryClient.cancelQueries({
 				queryKey: pinnedModelsQuery.queryKey,

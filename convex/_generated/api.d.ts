@@ -8,22 +8,18 @@
  * @module
  */
 
-import type * as auth from "../auth.js";
+import type * as apiTokens from "../apiTokens.js";
+import type * as betterAuth from "../betterAuth.js";
 import type * as chats from "../chats.js";
 import type * as files from "../files.js";
 import type * as folders from "../folders.js";
-import type * as functions from "../functions.js";
 import type * as http from "../http.js";
 import type * as imageGenerations from "../imageGenerations.js";
 import type * as messages from "../messages.js";
 import type * as migrations from "../migrations.js";
-import type * as model_chats from "../model/chats.js";
-import type * as model_users from "../model/users.js";
 import type * as pinnedModels from "../pinnedModels.js";
-import type * as providerApiKeyUtils from "../providerApiKeyUtils.js";
 import type * as providerApiKeys from "../providerApiKeys.js";
 import type * as savedMessages from "../savedMessages.js";
-import type * as tokens from "../tokens.js";
 import type * as trial from "../trial.js";
 import type * as userSettings from "../userSettings.js";
 
@@ -34,22 +30,18 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  auth: typeof auth;
+  apiTokens: typeof apiTokens;
+  betterAuth: typeof betterAuth;
   chats: typeof chats;
   files: typeof files;
   folders: typeof folders;
-  functions: typeof functions;
   http: typeof http;
   imageGenerations: typeof imageGenerations;
   messages: typeof messages;
   migrations: typeof migrations;
-  "model/chats": typeof model_chats;
-  "model/users": typeof model_users;
   pinnedModels: typeof pinnedModels;
-  providerApiKeyUtils: typeof providerApiKeyUtils;
   providerApiKeys: typeof providerApiKeys;
   savedMessages: typeof savedMessages;
-  tokens: typeof tokens;
   trial: typeof trial;
   userSettings: typeof userSettings;
 }>;

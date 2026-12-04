@@ -14,11 +14,12 @@ import {
 	toUIMessageStream,
 } from "ai";
 import type { FileUIPart, UIMessagePart, UIDataTypes, UITools } from "ai";
-import { api } from "convex/_generated/api";
-import { z } from "zod";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 import { systemMessage } from "~/constants/system-message";
 import { fetchAuthMutation } from "~/lib/auth-server";
 import { chatErrorResponse, normalizeChatError } from "~/lib/chat-errors";
+import { api, toConvexRef } from "~/lib/confect-api";
 import { generateRandomUUID } from "~/lib/generate-random-uuid";
 import { getBaychatTextContent } from "~/lib/part-metadata";
 import { getProviderApiKey } from "~/lib/provider-api-keys.server";
@@ -127,7 +128,9 @@ const uploadImage = async (part: FileUIPart) => {
 	if (!base64) return null;
 
 	const bytes = base64ToBytes(base64);
-	const uploadUrl = await fetchAuthMutation(api.messages.generateUploadUrl);
+	const uploadUrl = await fetchAuthMutation(
+		toConvexRef(api.messages.generateUploadUrl),
+	);
 
 	const result = await fetch(uploadUrl, {
 		method: "POST",
@@ -139,9 +142,12 @@ const uploadImage = async (part: FileUIPart) => {
 
 	const { storageId } = await result.json();
 	// This stores ownership and returns the URL in one authenticated mutation.
-	const imageUrl = await fetchAuthMutation(api.imageGenerations.create, {
-		storageId,
-	});
+	const imageUrl = await fetchAuthMutation(
+		toConvexRef(api.imageGenerations.create),
+		{
+			storageId,
+		},
+	);
 
 	return { storageId, imageUrl };
 };
@@ -247,7 +253,10 @@ const transformMessagesForModel = (
 				continue;
 			}
 
-			const mediaType = z.string().catch("").parse(part.mediaType);
+			// SAFETY: malformed media types degrade to non-media, never crash.
+			const mediaType = Schema.decodeUnknownOption(Schema.String)(
+				part.mediaType,
+			).pipe((_) => (_._tag === "Some" ? _.value : ""));
 			// Treat malformed file parts as non-media instead of crashing.
 			if (mediaType.startsWith("image/") || mediaType === "application/pdf") {
 				transformedParts.push(part);
@@ -266,6 +275,28 @@ const transformMessagesForModel = (
 		};
 	});
 
+const chatRequestBodySchema = Schema.Struct({
+	messages: Schema.Array(Schema.Unknown),
+	model: Schema.Struct({
+		name: Schema.String,
+		openRouterModelId: Schema.String,
+		modelId: Schema.String,
+		isFree: Schema.Boolean,
+		releasedAt: Schema.String,
+	}),
+	isWebSearchEnabled: Schema.Boolean,
+	useOpenRouter: Schema.Boolean,
+	chatId: Schema.optional(Schema.String),
+	customSystemPrompt: Schema.optional(Schema.String),
+});
+
+const decodeChatRequestBody = Schema.decodeUnknownOption(
+	chatRequestBodySchema,
+	{
+		onExcessProperty: "ignore",
+	},
+);
+
 type ChatRequestBody = {
 	messages: CustomUIMessage[];
 	model: Model;
@@ -278,154 +309,171 @@ type ChatRequestBody = {
 export const Route = createFileRoute("/api/chat")({
 	server: {
 		handlers: {
-			POST: async ({ request }) => {
-				const authData = await getAuthUser();
-				if (!authData) {
-					throw new Error("Invalid request");
-				}
-
-				const chatRequestBody: ChatRequestBody = await request.json();
-				const {
-					messages,
-					model: requestModel,
-					isWebSearchEnabled,
-					useOpenRouter,
-					chatId,
-					customSystemPrompt,
-				} = chatRequestBody;
-				const authId = authData._id;
-				if (!authId) throw new Error("Invalid authenticated user.");
-
-				const provider = getProviderForRequest(requestModel, useOpenRouter);
-				const providerKey = provider
-					? await getProviderApiKey(authId, provider)
-					: null;
-				const apiKeys: ApiKeys = { ...defaultApiKeys };
-				if (provider && providerKey) apiKeys[provider] = providerKey;
-				const isTrial = !providerKey?.trim();
-
-				if (isTrial && !process.env.OPENROUTER_TRIAL_API_KEY) {
-					throw new Error("Trial messaging is not configured.");
-				}
-
-				let trialMessageReleased = false;
-				let trialPeriodStartedAt: number | undefined;
-				const releaseTrialMessage = () => {
-					if (
-						!isTrial ||
-						trialMessageReleased ||
-						trialPeriodStartedAt === undefined
-					)
-						return;
-					trialMessageReleased = true;
-					void fetchAuthMutation(api.trial.releaseMessage, {
-						periodStartedAt: trialPeriodStartedAt,
-					});
-				};
-
-				if (isTrial) {
-					try {
-						const reservation = await fetchAuthMutation(
-							api.trial.reserveMessage,
-							{ modelId: requestModel.openRouterModelId },
-						);
-						trialPeriodStartedAt = reservation.periodStartedAt;
-					} catch (error) {
-						return chatErrorResponse(error);
-					}
-				}
-
-				let modelToUse;
-				try {
-					modelToUse = resolveModelForRequest(
-						requestModel,
-						apiKeys,
-						useOpenRouter,
-						isWebSearchEnabled,
-						isTrial,
-					);
-				} catch (error) {
-					releaseTrialMessage();
-					return chatErrorResponse(error);
-				}
-
-				const finalSystemMessage = customSystemPrompt
-					? `${systemMessage}\n\n${customSystemPrompt}`
-					: systemMessage;
-
-				const tools =
-					isWebSearchEnabled &&
-					!useOpenRouter &&
-					requestModel.openRouterModelId.startsWith("google")
-						? {
-								// SAFETY: the Google provider SDK types this option more
-								// narrowly than the generic Tool union streamText accepts.
-								google_search: google.tools.googleSearch({}) as any,
-							}
-						: undefined;
-
-				const result = streamText({
-					model: modelToUse,
-					system: finalSystemMessage,
-					messages: await convertToModelMessages(
-						transformMessagesForModel(messages),
+			POST: ({ request }) =>
+				Effect.runPromise(
+					chatProgram(request).pipe(
+						// Normalize any failure into the chat error response shape.
+						Effect.catch((error) => Effect.succeed(chatErrorResponse(error))),
 					),
-					temperature: 0.7,
-					experimental_transform: smoothStream({ chunking: "line" }),
-					abortSignal: request.signal,
-					...(tools && { tools }),
-				});
-
-				return createUIMessageStreamResponse({
-					stream: toUIMessageStream({
-						stream: result.stream,
-						tools,
-						originalMessages: messages,
-						sendReasoning: true,
-						generateMessageId: generateRandomUUID,
-						messageMetadata: ({ part }) => {
-							if (part.type === "start") {
-								return {
-									modelId: requestModel.openRouterModelId,
-									modelName: requestModel.name,
-									createdAt: Date.now(),
-								};
-							}
-							if (part.type === "finish") {
-								return { totalTokens: part.totalUsage.totalTokens };
-							}
-						},
-						sendSources: isWebSearchEnabled,
-						onFinish: async ({ responseMessage, isAborted }) => {
-							if (isAborted || request.signal.aborted) return;
-							if (!chatId || responseMessage.parts.length === 0) return;
-
-							// Process all parts (filter types, truncate reasoning, upload images)
-							const { partsToSave } = await processMessageParts(
-								responseMessage.parts,
-							);
-
-							// Save message to database
-							await fetchAuthMutation(api.messages.createMessage, {
-								messageBody: {
-									chatId,
-									parts: JSON.stringify(partsToSave),
-									role: "assistant",
-									metadata: JSON.stringify(responseMessage.metadata),
-									sourceMessageId: responseMessage.id,
-								},
-							});
-						},
-						onError: (error) => {
-							releaseTrialMessage();
-							const chatError = normalizeChatError(error);
-							console.error("toUIMessageStream error:", chatError.code);
-							return chatError.message;
-						},
-					}),
-					consumeSseStream: consumeStream,
-				});
-			},
+				),
 		},
 	},
 });
+
+const chatProgram = (request: Request) =>
+	Effect.gen(function* () {
+		const authData = yield* Effect.promise(() => getAuthUser());
+		if (!authData) {
+			return yield* Effect.fail(new Error("Invalid request"));
+		}
+
+		const rawBody = yield* Effect.promise(() => request.json());
+		const decodedBody = decodeChatRequestBody(rawBody);
+		if (decodedBody._tag === "None") {
+			return yield* Effect.fail(new Error("Invalid request body"));
+		}
+
+		// SAFETY: the wire shape matches ChatRequestBody; only the messages
+		// array is left loosely typed because AI SDK parts are heterogeneous.
+		// oxlint-disable-next-line anti-slop/no-chained-type-assertions
+		const chatRequestBody = decodedBody.value as unknown as ChatRequestBody;
+		const {
+			messages,
+			model: requestModel,
+			isWebSearchEnabled,
+			useOpenRouter,
+			chatId,
+			customSystemPrompt,
+		} = chatRequestBody;
+		const authId = authData._id;
+		if (!authId) {
+			return yield* Effect.fail(new Error("Invalid authenticated user."));
+		}
+
+		const provider = getProviderForRequest(requestModel, useOpenRouter);
+		const providerKey = provider
+			? yield* Effect.promise(() => getProviderApiKey(authId, provider))
+			: null;
+		const apiKeys: ApiKeys = { ...defaultApiKeys };
+		if (provider && providerKey) apiKeys[provider] = providerKey;
+		const isTrial = !providerKey?.trim();
+
+		if (isTrial && !process.env.OPENROUTER_TRIAL_API_KEY) {
+			return yield* Effect.fail(
+				new Error("Trial messaging is not configured."),
+			);
+		}
+
+		let trialMessageReleased = false;
+		let trialPeriodStartedAt: number | undefined;
+		const releaseTrialMessage = () => {
+			if (
+				!isTrial ||
+				trialMessageReleased ||
+				trialPeriodStartedAt === undefined
+			)
+				return;
+			trialMessageReleased = true;
+			void fetchAuthMutation(toConvexRef(api.trial.releaseMessage), {
+				periodStartedAt: trialPeriodStartedAt,
+			});
+		};
+
+		if (isTrial) {
+			const reservation = yield* Effect.tryPromise(() =>
+				fetchAuthMutation(toConvexRef(api.trial.reserveMessage), {
+					modelId: requestModel.openRouterModelId,
+				}),
+			);
+			trialPeriodStartedAt = reservation.periodStartedAt;
+		}
+
+		const modelToUse = yield* Effect.try(() =>
+			resolveModelForRequest(
+				requestModel,
+				apiKeys,
+				useOpenRouter,
+				isWebSearchEnabled,
+				isTrial,
+			),
+		).pipe(Effect.tapError(() => Effect.sync(releaseTrialMessage)));
+
+		const finalSystemMessage = customSystemPrompt
+			? `${systemMessage}\n\n${customSystemPrompt}`
+			: systemMessage;
+
+		const tools =
+			isWebSearchEnabled &&
+			!useOpenRouter &&
+			requestModel.openRouterModelId.startsWith("google")
+				? {
+						// SAFETY: the Google provider SDK types this option more
+						// narrowly than the generic Tool union streamText accepts.
+						google_search: google.tools.googleSearch({}) as any,
+					}
+				: undefined;
+
+		const modelMessages = yield* Effect.promise(() =>
+			convertToModelMessages(transformMessagesForModel(messages)),
+		);
+
+		const result = streamText({
+			model: modelToUse,
+			system: finalSystemMessage,
+			messages: modelMessages,
+			temperature: 0.7,
+			experimental_transform: smoothStream({ chunking: "line" }),
+			abortSignal: request.signal,
+			...(tools && { tools }),
+		});
+
+		return createUIMessageStreamResponse({
+			stream: toUIMessageStream({
+				stream: result.stream,
+				tools,
+				originalMessages: messages,
+				sendReasoning: true,
+				generateMessageId: generateRandomUUID,
+				messageMetadata: ({ part }) => {
+					if (part.type === "start") {
+						return {
+							modelId: requestModel.openRouterModelId,
+							modelName: requestModel.name,
+							createdAt: Date.now(),
+						};
+					}
+					if (part.type === "finish") {
+						return { totalTokens: part.totalUsage.totalTokens };
+					}
+				},
+				sendSources: isWebSearchEnabled,
+				onFinish: async ({ responseMessage, isAborted }) => {
+					if (isAborted || request.signal.aborted) return;
+					if (!chatId || responseMessage.parts.length === 0) return;
+
+					// Process all parts (filter types, truncate reasoning, upload images)
+					const { partsToSave } = await processMessageParts(
+						responseMessage.parts,
+					);
+
+					// Save message to database
+					await fetchAuthMutation(toConvexRef(api.messages.createMessage), {
+						messageBody: {
+							chatId,
+							parts: JSON.stringify(partsToSave),
+							role: "assistant",
+							metadata: JSON.stringify(responseMessage.metadata),
+							sourceMessageId: responseMessage.id,
+						},
+					});
+				},
+				onError: (error) => {
+					releaseTrialMessage();
+					const chatError = normalizeChatError(error);
+					console.error("toUIMessageStream error:", chatError.code);
+					return chatError.message;
+				},
+			}),
+			consumeSseStream: consumeStream,
+		});
+	});

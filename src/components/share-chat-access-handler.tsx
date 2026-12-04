@@ -1,4 +1,3 @@
-import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
 import {
 	CheckIcon,
 	CopyIcon,
@@ -8,9 +7,10 @@ import {
 	LockIcon,
 } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { confectQuery, useConfectMutation } from "~/lib/confect-query";
 import { generateRandomUUID } from "~/lib/generate-random-uuid";
 import { useChatActionStore } from "~/stores/chat-actions-store";
 import { Badge } from "./ui/badge";
@@ -33,11 +33,11 @@ export default function ShareChatAccessHandler() {
 		: "skip";
 
 	const { data: sharedUuid, isPending } = useQuery(
-		convexQuery(api.chats.getSharedChatStatus, queryArgs),
+		confectQuery(api.chats.getSharedChatStatus, queryArgs),
 	);
 
 	const shareMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.createSharedChat),
+		mutationFn: useConfectMutation(api.chats.createSharedChat),
 		onError: () => toast.error("Failed to update share status"),
 	});
 

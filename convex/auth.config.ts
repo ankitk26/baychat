@@ -1,6 +1,9 @@
-import { getAuthConfigProvider } from "@convex-dev/better-auth/auth-config";
-import type { AuthConfig } from "convex/server";
+import auth from "../confect/auth";
 
-export default {
-	providers: [getAuthConfigProvider()],
-} satisfies AuthConfig;
+/**
+ * Authentication provider configuration that Convex uses to verify caller
+ * identities.
+ *
+ * @category Configuration
+ */
+export default auth;

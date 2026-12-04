@@ -1,10 +1,10 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { api } from "convex/_generated/api";
 import PageShell from "~/components/page-shell";
 import { Skeleton } from "~/components/ui/skeleton";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 
 export const Route = createFileRoute("/_auth/saved-messages/")({
 	component: RouteComponent,
@@ -38,7 +38,7 @@ function SavedChatBlock({ summary }: { summary: SavedChatSummary }) {
 
 function RouteComponent() {
 	const { data: savedChatSummaries, isPending } = useQuery(
-		convexQuery(api.savedMessages.getSavedChatSummaries, {}),
+		confectQuery(api.savedMessages.getSavedChatSummaries, {}),
 	);
 
 	return (

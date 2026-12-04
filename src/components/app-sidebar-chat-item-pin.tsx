@@ -1,8 +1,8 @@
-import { useConvexMutation } from "@convex-dev/react-query";
 import { PushPinIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
 import { toast } from "sonner";
+import { api } from "~/lib/confect-api";
+import { useConfectMutation } from "~/lib/confect-query";
 import type { SidebarChatType } from "~/types";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
 
@@ -12,7 +12,7 @@ type Props = {
 
 export default function AppSidebarChatItemPin(props: Props) {
 	const toggleChatPinMutation = useMutation({
-		mutationFn: useConvexMutation(api.chats.toggleChatPin),
+		mutationFn: useConfectMutation(api.chats.toggleChatPin),
 		onSuccess: (wasPinned) => {
 			toast.success(wasPinned ? "Chat unpinned" : "Chat pinned");
 		},

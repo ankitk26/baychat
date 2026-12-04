@@ -1,7 +1,7 @@
-import { convexQuery } from "@convex-dev/react-query";
 import { ChatIcon } from "@phosphor-icons/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { api } from "convex/_generated/api";
+import { api } from "~/lib/confect-api";
+import { confectQuery } from "~/lib/confect-query";
 import { groupChatsByDate } from "~/lib/group-chats-by-date";
 import AppSidebarChatItem from "./app-sidebar-chat-item";
 import DeleteAllChatsAlertDialog from "./delete-all-chats-alert-dialog";
@@ -9,10 +9,10 @@ import { SidebarGroup, SidebarMenu } from "./ui/sidebar";
 
 export default function UnpinnedChatsList() {
 	const { data: chats } = useSuspenseQuery(
-		convexQuery(api.chats.getUnpinnedChats, {}),
+		confectQuery(api.chats.getUnpinnedChats, {}),
 	);
 
-	const chatsGroupedByDateRanges = groupChatsByDate(chats);
+	const chatsGroupedByDateRanges = groupChatsByDate([...chats]);
 
 	return (
 		<SidebarGroup className="space-y-1 group-data-[collapsible=icon]:hidden">

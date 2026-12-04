@@ -1,10 +1,13 @@
 import { useSelector } from "@tanstack/react-store";
 import { Store } from "@tanstack/store";
-import { z } from "zod";
+import * as Schema from "effect/Schema";
 import { isBrowser } from "~/lib/environment";
 import { STORAGE_KEYS } from "~/lib/storage-keys";
 
-const layoutStateSchema = z.object({ isExpanded: z.boolean() });
+const layoutStateSchema = Schema.Struct({ isExpanded: Schema.Boolean });
+const decodeLayoutState = Schema.decodeUnknownOption(layoutStateSchema, {
+	onExcessProperty: "ignore",
+});
 
 type LayoutStoreState = {
 	isExpanded: boolean;
@@ -19,9 +22,9 @@ const getInitialState = (): LayoutStoreState => {
 	try {
 		const stored = localStorage.getItem(STORAGE_KEY);
 		if (stored) {
-			const result = layoutStateSchema.safeParse(JSON.parse(stored));
-			if (result.success) {
-				return result.data;
+			const result = decodeLayoutState(JSON.parse(stored));
+			if (result._tag === "Some") {
+				return result.value;
 			}
 		}
 	} catch {
