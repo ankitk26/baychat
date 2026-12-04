@@ -88,7 +88,12 @@ export default function UserPromptInput(props: Props) {
 			},
 		});
 		await updateChatTitleMutation.mutateAsync({
-			chat: { chatId: dbGeneratedChatId, title: title as string },
+			chat: {
+				chatId: dbGeneratedChatId,
+				// SAFETY: the title mutation only accepts string titles and the
+				// generated title is always a string.
+				title: title as string,
+			},
 		});
 	};
 

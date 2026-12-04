@@ -12,6 +12,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
 	const { theme = "system" } = useTheme();
 
 	return (
+		// SAFETY: better-themes yields the same "light" | "dark" | "system"
+		// values Toaster's theme prop accepts.
 		<Sonner
 			theme={theme as ToasterProps["theme"]}
 			className="toaster group"
@@ -22,6 +24,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
 				error: <XCircleIcon className="size-4" />,
 				loading: <SpinnerIcon className="size-4 animate-spin" />,
 			}}
+			// SAFETY: CSS custom properties are valid CSSProperties at runtime;
+			// the cast only bypasses React's typed shorthand keys.
 			style={
 				{
 					"--normal-bg": "var(--popover)",

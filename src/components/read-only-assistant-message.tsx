@@ -24,12 +24,16 @@ export default function ReadOnlyAssistantMessage({
 	message,
 	extraActions,
 }: Props) {
+	// SAFETY: message.metadata is JSON serialized CustomUIMessage metadata,
+	// written by the send-message flow.
 	const messageMetadata = JSON.parse(
 		message.metadata ?? "{}",
 	) as CustomUIMessage["metadata"];
 
 	const messageContent = getMessageContentFromParts(JSON.parse(message.parts));
 	const messageId = message.sourceMessageId;
+	// SAFETY: message.parts is JSON serialized CustomUIMessage parts, written
+	// by the send-message flow.
 	const messageParts = JSON.parse(message.parts) as CustomUIMessage["parts"];
 
 	return (

@@ -40,6 +40,8 @@ const hydrateStoredFileParts = async (ctx: QueryCtx, parts: string) => {
 				return part;
 			}
 
+			// SAFETY: the id comes from file part metadata written by the
+			// Convex storage upload flow, so it is a valid storage id.
 			const freshUrl = await ctx.storage.getUrl(storageId as Id<"_storage">);
 			if (!freshUrl) {
 				return part;
@@ -156,6 +158,8 @@ export const createMessage = mutation({
 				const existingFile = await ctx.db
 					.query("uploadedFiles")
 					.withIndex("by_storage_id", (q) =>
+						// SAFETY: file part metadata ids come from the Convex
+						// storage upload flow, so they are valid storage ids.
 						q.eq("storageId", storageId as Id<"_storage">),
 					)
 					.first();
@@ -163,6 +167,8 @@ export const createMessage = mutation({
 				if (!existingFile) {
 					await ctx.db.insert("uploadedFiles", {
 						userId,
+						// SAFETY: file part metadata ids come from the Convex storage
+						// upload flow, so they are valid storage ids.
 						storageId: storageId as Id<"_storage">,
 					});
 				}
@@ -183,7 +189,11 @@ export const createMessage = mutation({
 			const parsedMetadata: MessageMetadata = JSON.parse(
 				args.messageBody.metadata ?? "",
 			);
+			// SAFETY: assistant messages are always written with modelName and
+			// modelId set in metadata by the chat streaming flow.
 			const modelUsedName = parsedMetadata.modelName as string;
+			// SAFETY: assistant messages are always written with modelId set in
+			// metadata by the chat streaming flow.
 			const modelId = parsedMetadata.modelId as string;
 			const modelIdPrefix = modelId.split("/")[0];
 			const modelProvider =

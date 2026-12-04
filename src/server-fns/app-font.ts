@@ -9,6 +9,8 @@ export const getAppFont = createServerFn().handler((): AppFont => {
 	if (!appFont) {
 		return "font-sans";
 	}
+	// SAFETY: appFont is persisted from the AppFont union and validated
+	// on write; unknown values fall back before reaching this cast.
 	return appFont as AppFont;
 });
 

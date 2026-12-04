@@ -146,6 +146,8 @@ const uploadImage = async (part: FileUIPart) => {
 	return { storageId, imageUrl };
 };
 
+// SAFETY: the "mediaType" in part check already proved the part is a
+// FileUIPart, so the mediaType access cannot be on a non-file part.
 const isImagePart = (
 	part: UIMessagePart<UIDataTypes, UITools>,
 ): part is FileUIPart =>
@@ -356,6 +358,8 @@ export const Route = createFileRoute("/api/chat")({
 					!useOpenRouter &&
 					requestModel.openRouterModelId.startsWith("google")
 						? {
+								// SAFETY: the Google provider SDK types this option more
+								// narrowly than the generic Tool union streamText accepts.
 								google_search: google.tools.googleSearch({}) as any,
 							}
 						: undefined;

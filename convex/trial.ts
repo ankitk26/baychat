@@ -51,12 +51,16 @@ export const reserveMessage = mutation({
 	args: { modelId: v.string() },
 	handler: async (ctx, args) => {
 		const userId = await getAuthUserIdOrThrow(ctx);
+		// SAFETY: trialModelIds is a readonly tuple while the runtime check
+		// works on plain strings; the includes semantics are identical.
 		if (!(trialModelIds as readonly string[]).includes(args.modelId)) {
 			throw new Error(`Model ${args.modelId} is not available in the trial`);
 		}
 
 		// Truly free models don't consume the trial message quota, so trial
 		// users can use them regardless of how many paid messages remain.
+		// SAFETY: freeModelIds is readonly string[] typed as readonly string[]
+		// via flatMap widening; the cast only narrows the includes receiver.
 		if ((freeModelIds as readonly string[]).includes(args.modelId)) {
 			return {
 				remaining: Number.POSITIVE_INFINITY,
@@ -69,6 +73,8 @@ export const reserveMessage = mutation({
 		const activeUsage = getActiveUsage(usage, now);
 		const used = activeUsage?.messages ?? 0;
 		if (used >= TRIAL_MESSAGE_LIMIT && activeUsage) {
+			// SAFETY: getActiveUsage only returns usage docs that passed the
+			// resetAt guard, so resetAt is always a number here.
 			const resetAt = activeUsage.resetAt as number;
 			throw new Error(
 				`You've used all 5 free messages. Your trial resets on ${new Date(resetAt).toISOString().slice(0, 10)}.`,

@@ -27,10 +27,14 @@ function RouteComponent() {
 		if (!messages) {
 			return [];
 		}
+		// SAFETY: message.parts is JSON serialized CustomUIMessage parts,
+		// written by the send-message flow.
 		return messages.map((message) => {
 			const base = {
 				id: message.sourceMessageId,
 				role: message.role,
+				// SAFETY: message.parts is JSON serialized CustomUIMessage parts,
+				// written by the send-message flow.
 				parts: JSON.parse(message.parts) as CustomUIMessage["parts"],
 			};
 			if (message.role === "user") {

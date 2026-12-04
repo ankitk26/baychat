@@ -78,6 +78,7 @@ type UploadedAttachment = {
 const fileToDataUrl = (file: File) =>
 	new Promise<string>((resolve, reject) => {
 		const reader = new FileReader();
+		// SAFETY: readAsDataURL always produces a string result.
 		reader.onload = () => resolve(reader.result as string);
 		reader.onerror = () => reject(reader.error);
 		reader.readAsDataURL(file);
@@ -279,6 +280,8 @@ export function usePromptAttachments(openRouterModelId: string) {
 						throw new Error(`Upload failed: ${uploadResponse.status}`);
 					}
 
+					// SAFETY: the upload endpoint's response body is exactly
+					// { storageId: Id<"_storage"> } on the 200 path.
 					const { storageId } = (await uploadResponse.json()) as {
 						storageId: Id<"_storage">;
 					};

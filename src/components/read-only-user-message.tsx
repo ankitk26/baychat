@@ -20,6 +20,8 @@ type Props = {
 };
 
 export default function ReadOnlyUserMessage({ message, extraActions }: Props) {
+	// SAFETY: message.parts is JSON serialized CustomUIMessage parts, written
+	// by the send-message flow.
 	const parsedParts = JSON.parse(message.parts) as CustomUIMessage["parts"];
 	const messageAttachments = getFilePartsFromMessage(parsedParts);
 	const messageContent = getMessageContentFromParts(parsedParts);

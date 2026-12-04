@@ -109,10 +109,14 @@ export default function ChatHistoryManager() {
 	const hasSearchQuery = searchQuery.trim().length > 0;
 
 	const handleToggleArchive = (chatId: string) => {
+		// SAFETY: chat ids come from the chats query results, so they are
+		// valid Id<"chats"> values.
 		toggleArchiveMutation.mutate({ chatId: chatId as Id<"chats"> });
 	};
 
 	const handleDeleteSingle = (chatId: string) => {
+		// SAFETY: chat ids come from the chats query results, so they are
+		// valid Id<"chats"> values.
 		deleteChatMutation.mutate({ chatId: chatId as Id<"chats"> });
 	};
 
@@ -139,6 +143,8 @@ export default function ChatHistoryManager() {
 	const handleArchiveSelected = () => {
 		if (selectedChatIds.length === 0) return;
 		archiveAllMutation.mutate({
+			// SAFETY: selected ids are sourced from the chats query results,
+			// so all of them are valid Id<"chats"> values.
 			chatIds: selectedChatIds as Id<"chats">[],
 		});
 	};
@@ -154,6 +160,8 @@ export default function ChatHistoryManager() {
 	const handleUnarchiveSelected = () => {
 		if (selectedArchivedChatIds.length === 0) return;
 		unarchiveAllMutation.mutate({
+			// SAFETY: selected ids are sourced from the archived chats query
+			// results, so all of them are valid Id<"chats"> values.
 			chatIds: selectedArchivedChatIds as Id<"chats">[],
 		});
 	};

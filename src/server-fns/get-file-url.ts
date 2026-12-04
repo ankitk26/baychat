@@ -18,6 +18,8 @@ export const getFileUrl = createServerFn({ method: "GET" })
 		}
 
 		return fetchAuthQuery(api.files.getFileUrl, {
+			// SAFETY: file rows are created with a storageId produced by the
+			// _storage component, so it is always a valid storage id.
 			storageId: data.storageId as Id<"_storage">,
 		});
 	});

@@ -127,6 +127,8 @@ function SidebarProvider({
 		<SidebarContext.Provider value={contextValue}>
 			<div
 				data-slot="sidebar-wrapper"
+				// SAFETY: CSS custom properties are valid CSSProperties at runtime;
+				// the cast only bypasses React's typed shorthand keys.
 				style={
 					{
 						"--sidebar-width": SIDEBAR_WIDTH,
@@ -185,6 +187,8 @@ function Sidebar({
 					data-slot="sidebar"
 					data-mobile="true"
 					className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+					// SAFETY: CSS custom properties are valid CSSProperties at runtime;
+					// the cast only bypasses React's typed shorthand keys.
 					style={
 						{
 							"--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -622,6 +626,8 @@ function SidebarMenuSkeleton({
 			<Skeleton
 				className="h-4 max-w-(--skeleton-width) flex-1"
 				data-sidebar="menu-skeleton-text"
+				// SAFETY: CSS custom properties are valid CSSProperties at runtime;
+				// the cast only bypasses React's typed shorthand keys.
 				style={
 					{
 						"--skeleton-width": width,

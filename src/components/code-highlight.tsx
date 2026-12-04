@@ -1,7 +1,8 @@
 import { CopyIcon, TextAlignLeftIcon } from "@phosphor-icons/react";
 import { useTheme } from "better-themes";
-import { type ReactNode } from "react";
-import ShikiHighlighter, { type Element, isInlineCode } from "react-shiki";
+import { type HTMLAttributes } from "react";
+import { type ExtraProps } from "react-markdown";
+import ShikiHighlighter, { isInlineCode } from "react-shiki";
 import { toast } from "sonner";
 import { cn } from "~/lib/utils";
 import {
@@ -12,11 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./app-tooltip";
 import { Button } from "./ui/button";
 import { Toggle } from "./ui/toggle";
 
-type CodeHighlightProps = {
-	className?: string | undefined;
-	children?: ReactNode | undefined;
-	node?: Element | undefined;
-};
+type CodeHighlightProps = HTMLAttributes<HTMLElement> & ExtraProps;
 
 export default function CodeHighlight({
 	className,
@@ -29,7 +26,12 @@ export default function CodeHighlight({
 	const match = className?.match(/language-(\w+)/);
 	const language = match ? match[1] : undefined;
 
-	const isInline: boolean | undefined = node ? isInlineCode(node) : undefined;
+	// SAFETY: react-shiki bundles its own hast Element type, which is
+	// structurally incompatible with @types/hast at the type level but
+	// identical at runtime.
+	const isInline: boolean | undefined = node
+		? isInlineCode(node as Parameters<typeof isInlineCode>[0])
+		: undefined;
 	const codeContent = String(children);
 
 	if (isInline) {

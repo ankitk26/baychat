@@ -59,6 +59,8 @@ export async function getModelModalities(): Promise<
 			for (const provider of Object.values(data)) {
 				if (!provider.models) continue;
 				for (const model of Object.values(provider.models)) {
+					// SAFETY: OpenRouter always sends modalities.input as an array of
+					// strings; the ?? guards entries where it is missing.
 					const raw = (model.modalities?.input as string[]) ?? [];
 					if (raw.length === 0) continue;
 

@@ -9,6 +9,7 @@ const IMAGE_GENERATION_OPENROUTER_MODEL_IDS = new Set([
 	"google/gemini-2.5-flash-image",
 	"google/gemini-3-pro-image-preview",
 	"google/gemini-3.1-flash-image-preview",
+	"google/gemini-nano-banana-2.1",
 ]);
 
 export function isImageGenerationModel(model?: ImageModelIdentifier | null) {

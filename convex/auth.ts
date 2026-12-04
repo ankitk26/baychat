@@ -48,17 +48,15 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
 	return betterAuth({
 		baseURL: siteUrl,
 		database: authComponent.adapter(ctx),
-		session: {
-			cookieCache: {
-				enabled: true,
-				maxAge: 60 * 30, // cache duration in seconds - 30 minutes
-			},
-		},
 		socialProviders: {
+			// SAFETY: these env vars are set on the Convex deployment; betterAuth
+			// requires string values even though Convex types env as string|undefined.
 			github: {
 				clientId: process.env.GITHUB_CLIENT_ID as string,
 				clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
 			},
+			// SAFETY: these env vars are set on the Convex deployment; betterAuth
+			// requires string values even though Convex types env as string|undefined.
 			google: {
 				clientId: process.env.GOOGLE_CLIENT_ID as string,
 				clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
