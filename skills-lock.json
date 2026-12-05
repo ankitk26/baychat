@@ -1,11 +1,25 @@
 {
-	"version": 1,
 	"skills": {
 		"install-anti-slop": {
-			"source": "dmmulroy/anti-slop",
-			"sourceType": "github",
+			"computedHash": "",
 			"skillPath": "skills/install-anti-slop/SKILL.md",
-			"computedHash": "8bd34a99237d64c7a48832150d46c2340fe59fbbb9b059f0946f265f8b118c72"
+			"source": "dmmulroy/anti-slop",
+			"sourceType": "github"
+		},
+		"shadcn": {
+			"commit": "f171c8ffcd10316e1133fc176d5c67cbe862c03c",
+			"computedHash": "4dee4ec2edcaf15a52f1a9288e35695376dfebc601a942277a96fa4eb40f1ef9",
+			"skillPath": "skills/shadcn/SKILL.md",
+			"source": "shadcn-ui/ui",
+			"sourceType": "github"
+		},
+		"ui-sdk": {
+			"commit": "238ee8c78f6aa807cb3f2096fa2efaf0cab370a1",
+			"computedHash": "1528778f4a86bf0550a44ccb18d69b2ecbbaef0f6ca528e5a23bbd77f2a7c87e",
+			"skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+			"source": "vercel-labs/ui",
+			"sourceType": "github"
 		}
-	}
+	},
+	"version": 2
 }

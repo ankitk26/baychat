@@ -1,3 +1,5 @@
+@layer ui-sdk;
+
 @import "katex/dist/katex.min.css";
 @import "@fontsource-variable/geist-mono";
 @import "tailwindcss";

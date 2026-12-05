@@ -1,7 +1,6 @@
 import {
 	Tooltip,
 	TooltipContent as ShadcnTooltipContent,
-	TooltipProvider,
 	TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
@@ -18,4 +17,11 @@ function TooltipContent({
 	);
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export function TooltipProvider({
+	children,
+}: React.ComponentProps<typeof Tooltip>) {
+	// ui-sdk tooltips need no provider; kept so old call sites keep working.
+	return <>{children}</>;
+}
+
+export { Tooltip, TooltipTrigger, TooltipContent };
