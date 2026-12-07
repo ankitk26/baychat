@@ -271,3 +271,43 @@ pre.defaultStyles,
 		@apply bg-background text-foreground;
 	}
 }
+
+[data-drag-preview] {
+	/* The preview copies the row's inline styles, so the solid surface and */
+	/* padding need !important to give the floating copy a body. */
+	background-color: var(--sidebar) !important;
+	padding: 0.375rem 0.5rem !important;
+	border-radius: var(--radius-md) !important;
+	box-shadow:
+		0 16px 32px -12px rgb(0 0 0 / 0.45),
+		0 0 0 1px var(--sidebar-ring);
+	opacity: 0.95;
+	rotate: -1.5deg;
+}
+
+.debug-row {
+	padding: 6px 10px;
+	background: #1a1a1a;
+	border-radius: 6px;
+	margin: 4px 0;
+	width: 240px;
+	list-style: none;
+}
+.debug-dragging {
+	opacity: 0.3;
+	padding: 6px 10px;
+	background: #1a1a1a;
+	border-radius: 6px;
+	margin: 4px 0;
+	width: 240px;
+	list-style: none;
+}
+.debug-over {
+	outline: 2px solid #888;
+	background: #2a2a2a !important;
+	padding: 6px 10px;
+	border-radius: 6px;
+	margin: 4px 0;
+	width: 240px;
+	list-style: none;
+}

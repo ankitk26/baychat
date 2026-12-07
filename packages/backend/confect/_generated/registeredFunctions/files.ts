@@ -1,19 +1,10 @@
-import {
-	ConvexFunctionDefinitions,
-	RegisteredConvexFunction,
-	type RegisteredFunctions,
-} from "@confect/server";
-import groupLayer from "../../files.impl";
+import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
 import tableNames from "../tableNames";
+import groupLayer from "../../files.impl";
 
-const forward =
-	<Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) =>
-	(ctx: Ctx, args: Args) =>
-		handler(ctx, args);
+const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<
-	(typeof import("../../files.spec"))["default"]
->(tableNames, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../files.spec")["default"]>(tableNames, groupLayer);
 
 /**
  * Registration tree consumed by the generated Convex entry point. Implement
@@ -24,14 +15,6 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<
  * @internal
  */
 export default {
-	["getFileUrl"]: RegisteredConvexFunction.register({
-		...definitions["getFileUrl"],
-		handler: forward(definitions["getFileUrl"].handler),
-	}),
-	["getImageUrl"]: RegisteredConvexFunction.register({
-		...definitions["getImageUrl"],
-		handler: forward(definitions["getImageUrl"].handler),
-	}),
-} as RegisteredFunctions.FromGroupSpec<
-	(typeof import("../../files.spec"))["default"]
->;
+["getFileUrl"]: RegisteredConvexFunction.register({ ...definitions["getFileUrl"], handler: forward(definitions["getFileUrl"].handler) }),
+["getImageUrl"]: RegisteredConvexFunction.register({ ...definitions["getImageUrl"], handler: forward(definitions["getImageUrl"].handler) }),
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../files.spec")["default"]>;

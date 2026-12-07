@@ -1,19 +1,10 @@
-import {
-	ConvexFunctionDefinitions,
-	RegisteredConvexFunction,
-	type RegisteredFunctions,
-} from "@confect/server";
-import groupLayer from "../../trial.impl";
+import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
 import tableNames from "../tableNames";
+import groupLayer from "../../trial.impl";
 
-const forward =
-	<Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) =>
-	(ctx: Ctx, args: Args) =>
-		handler(ctx, args);
+const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<
-	(typeof import("../../trial.spec"))["default"]
->(tableNames, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../trial.spec")["default"]>(tableNames, groupLayer);
 
 /**
  * Registration tree consumed by the generated Convex entry point. Implement
@@ -24,18 +15,7 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<
  * @internal
  */
 export default {
-	["getUsage"]: RegisteredConvexFunction.register({
-		...definitions["getUsage"],
-		handler: forward(definitions["getUsage"].handler),
-	}),
-	["releaseMessage"]: RegisteredConvexFunction.register({
-		...definitions["releaseMessage"],
-		handler: forward(definitions["releaseMessage"].handler),
-	}),
-	["reserveMessage"]: RegisteredConvexFunction.register({
-		...definitions["reserveMessage"],
-		handler: forward(definitions["reserveMessage"].handler),
-	}),
-} as RegisteredFunctions.FromGroupSpec<
-	(typeof import("../../trial.spec"))["default"]
->;
+["getUsage"]: RegisteredConvexFunction.register({ ...definitions["getUsage"], handler: forward(definitions["getUsage"].handler) }),
+["releaseMessage"]: RegisteredConvexFunction.register({ ...definitions["releaseMessage"], handler: forward(definitions["releaseMessage"].handler) }),
+["reserveMessage"]: RegisteredConvexFunction.register({ ...definitions["reserveMessage"], handler: forward(definitions["reserveMessage"].handler) }),
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../trial.spec")["default"]>;

@@ -9,6 +9,4 @@ import groupLayer from "../../betterAuth.impl";
  *
  * @internal
  */
-export default RegisteredFunctions.buildForGroup<
-	(typeof import("../../betterAuth.spec"))["default"]
->([], groupLayer);
+export default RegisteredFunctions.buildForGroup<typeof import("../../betterAuth.spec")["default"]>([], groupLayer);

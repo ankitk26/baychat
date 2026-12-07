@@ -1,30 +1,30 @@
 import {
-	ActionCtx as ActionCtx_,
-	ActionRunner as ActionRunner_,
-	Auth as Auth_,
-	type DataModel,
-	DatabaseReader as DatabaseReader_,
-	DatabaseWriter as DatabaseWriter_,
-	DocumentIds as DocumentIds_,
-	ExecutionMetadata as ExecutionMetadata_,
-	MutationAuth as MutationAuth_,
-	MutationCtx as MutationCtx_,
-	MutationRunner as MutationRunner_,
-	MutationTransactionContext as MutationTransactionContext_,
-	QueryCtx as QueryCtx_,
-	QueryRunner as QueryRunner_,
-	QueryTransactionContext as QueryTransactionContext_,
-	RequestMetadata as RequestMetadata_,
-	Scheduler as Scheduler_,
-	Storage as Storage_,
-	StorageActionWriter as StorageActionWriter_,
-	StorageReader as StorageReader_,
-	StorageWriter as StorageWriter_,
-	TransactionMetadata as TransactionMetadata_,
-	VectorSearch as VectorSearch_,
+  ActionCtx as ActionCtx_,
+  ActionRunner as ActionRunner_,
+  Auth as Auth_,
+  type DataModel,
+  DatabaseReader as DatabaseReader_,
+  DatabaseWriter as DatabaseWriter_,
+  DocumentIds as DocumentIds_,
+  ExecutionMetadata as ExecutionMetadata_,
+  MutationAuth as MutationAuth_,
+  MutationCtx as MutationCtx_,
+  MutationRunner as MutationRunner_,
+  MutationTransactionContext as MutationTransactionContext_,
+  QueryCtx as QueryCtx_,
+  QueryRunner as QueryRunner_,
+  QueryTransactionContext as QueryTransactionContext_,
+  RequestMetadata as RequestMetadata_,
+  Scheduler as Scheduler_,
+  Storage as Storage_,
+  StorageActionWriter as StorageActionWriter_,
+  StorageReader as StorageReader_,
+  StorageWriter as StorageWriter_,
+  TransactionMetadata as TransactionMetadata_,
+  VectorSearch as VectorSearch_,
 } from "@confect/server";
-import type { Docs } from "./docs";
 import type schemaDefinition from "./schema";
+import type { Docs } from "./docs";
 
 /**
  * Service tag for reading the caller's identity in queries, mutations, actions,
@@ -200,11 +200,8 @@ export type StorageActionWriter = typeof StorageActionWriter.Identifier;
  * @category tags
  */
 export const VectorSearch: VectorSearch_.VectorSearchTag<
-	DataModel.FromDatabaseSchema<typeof schemaDefinition>
-> =
-	VectorSearch_.VectorSearch<
-		DataModel.FromDatabaseSchema<typeof schemaDefinition>
-	>();
+  DataModel.FromDatabaseSchema<typeof schemaDefinition>
+> = VectorSearch_.VectorSearch<DataModel.FromDatabaseSchema<typeof schemaDefinition>>();
 /**
  * Effect environment requirement for {@link VectorSearch}.
  *
@@ -226,8 +223,7 @@ export type VectorSearch = typeof VectorSearch.Identifier;
  * @public
  * @category tags
  */
-export const DocumentIds: DocumentIds_.DocumentIdsTag<typeof schemaDefinition> =
-	DocumentIds_.DocumentIds<typeof schemaDefinition>();
+export const DocumentIds: DocumentIds_.DocumentIdsTag<typeof schemaDefinition> = DocumentIds_.DocumentIds<typeof schemaDefinition>();
 /**
  * Effect environment requirement for {@link DocumentIds}.
  *
@@ -250,8 +246,8 @@ export type DocumentIds = typeof DocumentIds.Identifier;
  * @category tags
  */
 export const DatabaseReader: DatabaseReader_.DatabaseReaderTag<
-	typeof schemaDefinition,
-	Docs
+  typeof schemaDefinition,
+  Docs
 > = DatabaseReader_.DatabaseReader<typeof schemaDefinition, Docs>();
 /**
  * Effect environment requirement for {@link DatabaseReader}.
@@ -271,8 +267,8 @@ export type DatabaseReader = typeof DatabaseReader.Identifier;
  * @category tags
  */
 export const DatabaseWriter: DatabaseWriter_.DatabaseWriterTag<
-	typeof schemaDefinition,
-	Docs
+  typeof schemaDefinition,
+  Docs
 > = DatabaseWriter_.DatabaseWriter<typeof schemaDefinition, Docs>();
 /**
  * Effect environment requirement for {@link DatabaseWriter}.
@@ -287,8 +283,7 @@ export type DatabaseWriter = typeof DatabaseWriter.Identifier;
  * transactionLimits to runQuery on the yielded QueryRunner in a query or mutation.
  * @internal
  */
-export const QueryTransactionContext =
-	QueryTransactionContext_.QueryTransactionContext;
+export const QueryTransactionContext = QueryTransactionContext_.QueryTransactionContext;
 /**
  * Internal requirement of runQuery with transactionLimits. Use the QueryRunner
  * from this module rather than importing the capability type.
@@ -302,15 +297,13 @@ export type QueryTransactionContext = typeof QueryTransactionContext.Identifier;
  * on the yielded QueryRunner or MutationRunner.
  * @internal
  */
-export const MutationTransactionContext =
-	MutationTransactionContext_.MutationTransactionContext;
+export const MutationTransactionContext = MutationTransactionContext_.MutationTransactionContext;
 /**
  * Internal requirement of runner options in mutations. Use runQuery or runMutation
  * on the yielded QueryRunner or MutationRunner rather than importing this type.
  * @internal
  */
-export type MutationTransactionContext =
-	typeof MutationTransactionContext.Identifier;
+export type MutationTransactionContext = typeof MutationTransactionContext.Identifier;
 
 /**
  * Service tag for calling queries from queries, mutations, actions, and HTTP
@@ -376,15 +369,10 @@ export type ActionRunner = typeof ActionRunner.Identifier;
  * @category tags
  */
 export const QueryCtx: QueryCtx_.QueryCtxTag<
-	DataModel.ToConvexDataModel<
-		DataModel.FromDatabaseSchema<typeof schemaDefinition>
-	>
-> =
-	QueryCtx_.QueryCtx<
-		DataModel.ToConvexDataModel<
-			DataModel.FromDatabaseSchema<typeof schemaDefinition>
-		>
-	>();
+  DataModel.ToConvexDataModel<DataModel.FromDatabaseSchema<typeof schemaDefinition>>
+> = QueryCtx_.QueryCtx<
+  DataModel.ToConvexDataModel<DataModel.FromDatabaseSchema<typeof schemaDefinition>>
+>();
 /**
  * Effect environment requirement for {@link QueryCtx}.
  *
@@ -402,15 +390,10 @@ export type QueryCtx = typeof QueryCtx.Identifier;
  * @category tags
  */
 export const MutationCtx: MutationCtx_.MutationCtxTag<
-	DataModel.ToConvexDataModel<
-		DataModel.FromDatabaseSchema<typeof schemaDefinition>
-	>
-> =
-	MutationCtx_.MutationCtx<
-		DataModel.ToConvexDataModel<
-			DataModel.FromDatabaseSchema<typeof schemaDefinition>
-		>
-	>();
+  DataModel.ToConvexDataModel<DataModel.FromDatabaseSchema<typeof schemaDefinition>>
+> = MutationCtx_.MutationCtx<
+  DataModel.ToConvexDataModel<DataModel.FromDatabaseSchema<typeof schemaDefinition>>
+>();
 /**
  * Effect environment requirement for {@link MutationCtx}.
  *
@@ -428,15 +411,10 @@ export type MutationCtx = typeof MutationCtx.Identifier;
  * @category tags
  */
 export const ActionCtx: ActionCtx_.ActionCtxTag<
-	DataModel.ToConvexDataModel<
-		DataModel.FromDatabaseSchema<typeof schemaDefinition>
-	>
-> =
-	ActionCtx_.ActionCtx<
-		DataModel.ToConvexDataModel<
-			DataModel.FromDatabaseSchema<typeof schemaDefinition>
-		>
-	>();
+  DataModel.ToConvexDataModel<DataModel.FromDatabaseSchema<typeof schemaDefinition>>
+> = ActionCtx_.ActionCtx<
+  DataModel.ToConvexDataModel<DataModel.FromDatabaseSchema<typeof schemaDefinition>>
+>();
 /**
  * Effect environment requirement for {@link ActionCtx}.
  *

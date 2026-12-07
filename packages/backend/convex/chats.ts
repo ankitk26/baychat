@@ -15,6 +15,7 @@ export const getChats = registeredFunctions.getChats;
 export const getPinnedChats = registeredFunctions.getPinnedChats;
 export const getSharedChatStatus = registeredFunctions.getSharedChatStatus;
 export const getUnpinnedChats = registeredFunctions.getUnpinnedChats;
+export const setChatPin = registeredFunctions.setChatPin;
 export const syncSharedChat = registeredFunctions.syncSharedChat;
 export const toggleChatArchive = registeredFunctions.toggleChatArchive;
 export const toggleChatPin = registeredFunctions.toggleChatPin;

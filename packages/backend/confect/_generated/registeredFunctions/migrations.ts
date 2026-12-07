@@ -1,19 +1,10 @@
-import {
-	ConvexFunctionDefinitions,
-	RegisteredConvexFunction,
-	type RegisteredFunctions,
-} from "@confect/server";
-import groupLayer from "../../migrations.impl";
+import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
 import tableNames from "../tableNames";
+import groupLayer from "../../migrations.impl";
 
-const forward =
-	<Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) =>
-	(ctx: Ctx, args: Args) =>
-		handler(ctx, args);
+const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<
-	(typeof import("../../migrations.spec"))["default"]
->(tableNames, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../migrations.spec")["default"]>(tableNames, groupLayer);
 
 /**
  * Registration tree consumed by the generated Convex entry point. Implement
@@ -24,10 +15,5 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<
  * @internal
  */
 export default {
-	["migrateTokenUsageProviders"]: RegisteredConvexFunction.register({
-		...definitions["migrateTokenUsageProviders"],
-		handler: forward(definitions["migrateTokenUsageProviders"].handler),
-	}),
-} as RegisteredFunctions.FromGroupSpec<
-	(typeof import("../../migrations.spec"))["default"]
->;
+["migrateTokenUsageProviders"]: RegisteredConvexFunction.register({ ...definitions["migrateTokenUsageProviders"], handler: forward(definitions["migrateTokenUsageProviders"].handler) }),
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../migrations.spec")["default"]>;

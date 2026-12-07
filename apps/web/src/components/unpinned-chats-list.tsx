@@ -1,8 +1,10 @@
 import { ChatIcon } from "@phosphor-icons/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useChatDropTarget } from "~/hooks/use-chat-dnd";
 import { api } from "~/lib/confect-api";
 import { confectQuery } from "~/lib/confect-query";
 import { groupChatsByDate } from "~/lib/group-chats-by-date";
+import { UNFILED_TARGET } from "~/stores/chat-dnd-store";
 import AppSidebarChatItem from "./app-sidebar-chat-item";
 import DeleteAllChatsAlertDialog from "./delete-all-chats-alert-dialog";
 import { SidebarGroup, SidebarMenu } from "./ui/sidebar";
@@ -11,11 +13,19 @@ export default function UnpinnedChatsList() {
 	const { data: chats } = useSuspenseQuery(
 		confectQuery(api.chats.getUnpinnedChats, {}),
 	);
+	const { over, dragTargetProps } = useChatDropTarget(UNFILED_TARGET);
 
 	const chatsGroupedByDateRanges = groupChatsByDate([...chats]);
 
 	return (
-		<SidebarGroup className="space-y-1 group-data-[collapsible=icon]:hidden">
+		<SidebarGroup
+			{...dragTargetProps}
+			className={
+				over
+					? "flex-1 space-y-1 rounded-md ring-2 ring-sidebar-foreground/40 ring-inset group-data-[collapsible=icon]:hidden"
+					: "flex-1 space-y-1 group-data-[collapsible=icon]:hidden"
+			}
+		>
 			<div className="flex items-center justify-between px-2 py-1.5">
 				<div className="flex items-center">
 					<ChatIcon className="mr-2 size-4 text-sidebar-foreground/60" />

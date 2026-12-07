@@ -1,19 +1,10 @@
-import {
-	ConvexFunctionDefinitions,
-	RegisteredConvexFunction,
-	type RegisteredFunctions,
-} from "@confect/server";
-import groupLayer from "../../userSettings.impl";
+import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
 import tableNames from "../tableNames";
+import groupLayer from "../../userSettings.impl";
 
-const forward =
-	<Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) =>
-	(ctx: Ctx, args: Args) =>
-		handler(ctx, args);
+const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<
-	(typeof import("../../userSettings.spec"))["default"]
->(tableNames, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../userSettings.spec")["default"]>(tableNames, groupLayer);
 
 /**
  * Registration tree consumed by the generated Convex entry point. Implement
@@ -24,14 +15,6 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<
  * @internal
  */
 export default {
-	["getUseOpenRouter"]: RegisteredConvexFunction.register({
-		...definitions["getUseOpenRouter"],
-		handler: forward(definitions["getUseOpenRouter"].handler),
-	}),
-	["setUseOpenRouter"]: RegisteredConvexFunction.register({
-		...definitions["setUseOpenRouter"],
-		handler: forward(definitions["setUseOpenRouter"].handler),
-	}),
-} as RegisteredFunctions.FromGroupSpec<
-	(typeof import("../../userSettings.spec"))["default"]
->;
+["getUseOpenRouter"]: RegisteredConvexFunction.register({ ...definitions["getUseOpenRouter"], handler: forward(definitions["getUseOpenRouter"].handler) }),
+["setUseOpenRouter"]: RegisteredConvexFunction.register({ ...definitions["setUseOpenRouter"], handler: forward(definitions["setUseOpenRouter"].handler) }),
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../userSettings.spec")["default"]>;

@@ -1,5 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { useChatDropTarget } from "~/hooks/use-chat-dnd";
 import type { SidebarFolder } from "~/types";
 import AppSidebarChatItem from "./app-sidebar-chat-item";
 import AppSidebarFolderItemActions from "./app-sidebar-folder-item-actions";
@@ -22,6 +23,7 @@ export default function AppSidebarFolderItem(props: Props) {
 		null,
 	);
 	const { isMobile } = useSidebar();
+	const { over, dragTargetProps } = useChatDropTarget(props.folder._id);
 
 	const isActiveChatInFolder =
 		chatId != null && props.folder.chats.some((chat) => chat.uuid === chatId);
@@ -44,30 +46,35 @@ export default function AppSidebarFolderItem(props: Props) {
 	};
 
 	return (
-		<>
-			<SidebarMenuItem className="relative">
-				<SidebarMenuButton
-					onClick={handleClick}
-					tooltip={props.folder.title}
-					className="w-full"
-				>
-					<AppSidebarFolderItemToggler
-						folderHasChats={props.folder.chats.length > 0}
-						showChats={showChats}
-					/>
-					<span className="line-clamp-1 flex-1">{props.folder.title}</span>
-				</SidebarMenuButton>
-				<div
-					data-sidebar="menu-action"
-					className={
-						isMobile
-							? "absolute top-1/2 right-1 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center"
-							: "absolute top-1/2 right-1 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center opacity-0 transition-opacity group-hover/menu-item:opacity-100"
-					}
-				>
-					<AppSidebarFolderItemActions folder={props.folder} />
-				</div>
-			</SidebarMenuItem>
+		<SidebarMenuItem
+			{...dragTargetProps}
+			className={
+				over
+					? "relative rounded-md bg-sidebar-accent ring-2 ring-sidebar-ring"
+					: "relative"
+			}
+		>
+			<SidebarMenuButton
+				onClick={handleClick}
+				tooltip={props.folder.title}
+				className="w-full"
+			>
+				<AppSidebarFolderItemToggler
+					folderHasChats={props.folder.chats.length > 0}
+					showChats={showChats}
+				/>
+				<span className="line-clamp-1 flex-1">{props.folder.title}</span>
+			</SidebarMenuButton>
+			<div
+				data-sidebar="menu-action"
+				className={
+					isMobile
+						? "absolute top-1/2 right-1 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center"
+						: "absolute top-1/2 right-1 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center opacity-0 transition-opacity group-hover/menu-item:opacity-100"
+				}
+			>
+				<AppSidebarFolderItemActions folder={props.folder} />
+			</div>
 
 			{/* Chats under the folder */}
 			{props.folder.chats.length > 0 && showChats && (
@@ -77,6 +84,6 @@ export default function AppSidebarFolderItem(props: Props) {
 					))}
 				</SidebarMenuSub>
 			)}
-		</>
+		</SidebarMenuItem>
 	);
 }

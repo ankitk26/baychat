@@ -1,19 +1,10 @@
-import {
-	ConvexFunctionDefinitions,
-	RegisteredConvexFunction,
-	type RegisteredFunctions,
-} from "@confect/server";
-import groupLayer from "../../providerApiKeys.impl";
+import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
 import tableNames from "../tableNames";
+import groupLayer from "../../providerApiKeys.impl";
 
-const forward =
-	<Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) =>
-	(ctx: Ctx, args: Args) =>
-		handler(ctx, args);
+const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<
-	(typeof import("../../providerApiKeys.spec"))["default"]
->(tableNames, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../providerApiKeys.spec")["default"]>(tableNames, groupLayer);
 
 /**
  * Registration tree consumed by the generated Convex entry point. Implement
@@ -24,22 +15,8 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<
  * @internal
  */
 export default {
-	["save"]: RegisteredConvexFunction.register({
-		...definitions["save"],
-		handler: forward(definitions["save"].handler),
-	}),
-	["remove"]: RegisteredConvexFunction.register({
-		...definitions["remove"],
-		handler: forward(definitions["remove"].handler),
-	}),
-	["listConfigured"]: RegisteredConvexFunction.register({
-		...definitions["listConfigured"],
-		handler: forward(definitions["listConfigured"].handler),
-	}),
-	["getForServer"]: RegisteredConvexFunction.register({
-		...definitions["getForServer"],
-		handler: forward(definitions["getForServer"].handler),
-	}),
-} as RegisteredFunctions.FromGroupSpec<
-	(typeof import("../../providerApiKeys.spec"))["default"]
->;
+["save"]: RegisteredConvexFunction.register({ ...definitions["save"], handler: forward(definitions["save"].handler) }),
+["remove"]: RegisteredConvexFunction.register({ ...definitions["remove"], handler: forward(definitions["remove"].handler) }),
+["listConfigured"]: RegisteredConvexFunction.register({ ...definitions["listConfigured"], handler: forward(definitions["listConfigured"].handler) }),
+["getForServer"]: RegisteredConvexFunction.register({ ...definitions["getForServer"], handler: forward(definitions["getForServer"].handler) }),
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../providerApiKeys.spec")["default"]>;

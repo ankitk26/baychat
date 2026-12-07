@@ -4,17 +4,4 @@
  *
  * @category constants
  */
-export default [
-	"chats",
-	"folders",
-	"imageGenerations",
-	"messages",
-	"pinnedModels",
-	"providerApiKeyHints",
-	"savedMessages",
-	"sharedChats",
-	"trialUsage",
-	"uploadedFiles",
-	"userTokenUsage",
-	"users",
-] as const;
+export default ["chats", "folders", "imageGenerations", "messages", "pinnedModels", "providerApiKeyHints", "savedMessages", "sharedChats", "trialUsage", "uploadedFiles", "userTokenUsage", "users"] as const;

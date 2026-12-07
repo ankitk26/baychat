@@ -16,8 +16,7 @@ export type TableNames = (typeof tableNames)[number];
  *
  * @category models
  */
-export type Id<TableName extends TableNames | SystemTableNames> =
-	GenericId.GenericId<TableName>;
+export type Id<TableName extends TableNames | SystemTableNames> = GenericId.GenericId<TableName>;
 
 /**
  * Creates an Effect schema for a table's document IDs without importing the table.
@@ -33,5 +32,5 @@ export type Id<TableName extends TableNames | SystemTableNames> =
  * @category schemas
  */
 export const Id = <const TableName extends TableNames | SystemTableNames>(
-	tableName: TableName,
+  tableName: TableName,
 ) => GenericId.GenericId(tableName);

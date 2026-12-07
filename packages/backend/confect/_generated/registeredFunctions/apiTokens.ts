@@ -9,6 +9,4 @@ import groupLayer from "../../apiTokens.impl";
  *
  * @internal
  */
-export default RegisteredFunctions.buildForGroup<
-	(typeof import("../../apiTokens.spec"))["default"]
->([], groupLayer);
+export default RegisteredFunctions.buildForGroup<typeof import("../../apiTokens.spec")["default"]>([], groupLayer);

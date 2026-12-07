@@ -73,6 +73,16 @@ const toggleChatPin = FunctionSpec.publicMutation({
 	args: () => ({ chatId: Id("chats") }),
 	returns: () => Schema.Boolean,
 }).middleware(RequireUser);
+const setChatPin = FunctionSpec.publicMutation({
+	name: "setChatPin",
+	args: () => ({
+		chat: Schema.Struct({
+			chatId: Id("chats"),
+			isPinned: Schema.Boolean,
+		}),
+	}),
+	returns: () => Schema.Null,
+}).middleware(RequireUser);
 const toggleChatArchive = FunctionSpec.publicMutation({
 	name: "toggleChatArchive",
 	args: () => ({ chatId: Id("chats") }),
@@ -148,6 +158,7 @@ export default GroupSpec.make()
 	.addFunction(createChat)
 	.addFunction(updateChatTitle)
 	.addFunction(toggleChatPin)
+	.addFunction(setChatPin)
 	.addFunction(toggleChatArchive)
 	.addFunction(archiveAll)
 	.addFunction(unarchiveAll)

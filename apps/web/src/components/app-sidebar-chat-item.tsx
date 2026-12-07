@@ -1,4 +1,5 @@
 import { Link, useParams } from "@tanstack/react-router";
+import { useChatDrag } from "~/hooks/use-chat-dnd";
 import { useSharedChatContext } from "~/providers/chat-provider";
 import type { SidebarChatType } from "~/types";
 import AppSidebarChatItemActions from "./app-sidebar-chat-item-actions";
@@ -14,6 +15,7 @@ export default function AppSidebarChatItem({ chat }: Props) {
 	const { clearChat } = useSharedChatContext();
 	const { isMobile, setOpenMobile } = useSidebar();
 	const isActive = chatId === chat.uuid;
+	const { dragging, onPointerDown } = useChatDrag(chat._id);
 
 	const handleClick = () => {
 		if (chatId === chat.uuid) {
@@ -27,9 +29,15 @@ export default function AppSidebarChatItem({ chat }: Props) {
 	};
 
 	return (
-		<SidebarMenuItem className="relative">
+		<SidebarMenuItem
+			className={dragging ? "relative opacity-40" : "relative select-none"}
+			onPointerDown={onPointerDown}
+		>
+			{/* Native anchor drag would take the pointer over before the */}
+			{/* sidebar's own drag starts. */}
 			<Link
 				onClick={handleClick}
+				draggable={false}
 				params={{ chatId: chat.uuid }}
 				to="/chat/$chatId"
 				className="flex w-full"

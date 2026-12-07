@@ -388,6 +388,23 @@ const deleteAll = FunctionImpl.make(chatsSpec, "deleteAll", () =>
 	}).pipe(Effect.orDie),
 );
 
+const setChatPin = FunctionImpl.make(chatsSpec, "setChatPin", ({ chat }) =>
+	Effect.gen(function* () {
+		const { user } = yield* CurrentUser;
+		const reader = yield* DatabaseReader;
+		const writer = yield* DatabaseWriter;
+
+		const existing = yield* reader.table(chatsTable).get(chat.chatId);
+		if (existing.userId !== user._id) {
+			return yield* Effect.die("Unauthorized request");
+		}
+		yield* writer.table(chatsTable).patch(chat.chatId, {
+			isPinned: chat.isPinned,
+		});
+		return null;
+	}).pipe(Effect.orDie),
+);
+
 const updateChatFolder = FunctionImpl.make(
 	chatsSpec,
 	"updateChatFolder",
@@ -618,6 +635,7 @@ const impls = Layer.mergeAll(
 	createChat,
 	updateChatTitle,
 	toggleChatPin,
+	setChatPin,
 	toggleChatArchive,
 	archiveAll,
 	unarchiveAll,

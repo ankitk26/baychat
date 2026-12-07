@@ -11,7 +11,7 @@ import UnpinnedChatsList from "./unpinned-chats-list";
 
 export default function UnpinnedChats() {
 	const fallbackSkeleton = (
-		<SidebarGroup className="space-y-1 group-data-[collapsible=icon]:hidden">
+		<SidebarGroup className="flex-1 space-y-1 group-data-[collapsible=icon]:hidden">
 			<div className="flex items-center px-2 py-1.5">
 				<ChatIcon className="mr-2 size-4 text-sidebar-foreground/60" />
 				<span className="text-xs font-normal text-sidebar-foreground/50">
@@ -29,8 +29,10 @@ export default function UnpinnedChats() {
 	);
 
 	return (
-		<Suspense fallback={fallbackSkeleton}>
-			<UnpinnedChatsList />
-		</Suspense>
+		<div className="flex min-h-0 flex-1 flex-col">
+			<Suspense fallback={fallbackSkeleton}>
+				<UnpinnedChatsList />
+			</Suspense>
+		</div>
 	);
 }

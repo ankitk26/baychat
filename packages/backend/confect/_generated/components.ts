@@ -7,8 +7,8 @@ import { componentsGeneric } from "convex/server";
  * @category models
  */
 export type Components = {
-	apiTokens: import("convex-api-tokens/_generated/component.js").ComponentApi<"apiTokens">;
-	betterAuth: import("@convex-dev/better-auth/_generated/component.js").ComponentApi<"betterAuth">;
+  "apiTokens": import("convex-api-tokens/_generated/component.js").ComponentApi<"apiTokens">;
+  "betterAuth": import("@convex-dev/better-auth/_generated/component.js").ComponentApi<"betterAuth">;
 };
 
 /**

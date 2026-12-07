@@ -1,19 +1,10 @@
-import {
-	ConvexFunctionDefinitions,
-	RegisteredConvexFunction,
-	type RegisteredFunctions,
-} from "@confect/server";
-import groupLayer from "../../folders.impl";
+import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
 import tableNames from "../tableNames";
+import groupLayer from "../../folders.impl";
 
-const forward =
-	<Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) =>
-	(ctx: Ctx, args: Args) =>
-		handler(ctx, args);
+const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<
-	(typeof import("../../folders.spec"))["default"]
->(tableNames, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../folders.spec")["default"]>(tableNames, groupLayer);
 
 /**
  * Registration tree consumed by the generated Convex entry point. Implement
@@ -24,26 +15,9 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<
  * @internal
  */
 export default {
-	["getFolders"]: RegisteredConvexFunction.register({
-		...definitions["getFolders"],
-		handler: forward(definitions["getFolders"].handler),
-	}),
-	["getFoldersWithChats"]: RegisteredConvexFunction.register({
-		...definitions["getFoldersWithChats"],
-		handler: forward(definitions["getFoldersWithChats"].handler),
-	}),
-	["createFolder"]: RegisteredConvexFunction.register({
-		...definitions["createFolder"],
-		handler: forward(definitions["createFolder"].handler),
-	}),
-	["deleteFolder"]: RegisteredConvexFunction.register({
-		...definitions["deleteFolder"],
-		handler: forward(definitions["deleteFolder"].handler),
-	}),
-	["renameFolder"]: RegisteredConvexFunction.register({
-		...definitions["renameFolder"],
-		handler: forward(definitions["renameFolder"].handler),
-	}),
-} as RegisteredFunctions.FromGroupSpec<
-	(typeof import("../../folders.spec"))["default"]
->;
+["getFolders"]: RegisteredConvexFunction.register({ ...definitions["getFolders"], handler: forward(definitions["getFolders"].handler) }),
+["getFoldersWithChats"]: RegisteredConvexFunction.register({ ...definitions["getFoldersWithChats"], handler: forward(definitions["getFoldersWithChats"].handler) }),
+["createFolder"]: RegisteredConvexFunction.register({ ...definitions["createFolder"], handler: forward(definitions["createFolder"].handler) }),
+["deleteFolder"]: RegisteredConvexFunction.register({ ...definitions["deleteFolder"], handler: forward(definitions["deleteFolder"].handler) }),
+["renameFolder"]: RegisteredConvexFunction.register({ ...definitions["renameFolder"], handler: forward(definitions["renameFolder"].handler) }),
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../folders.spec")["default"]>;
