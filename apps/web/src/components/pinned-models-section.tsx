@@ -67,7 +67,10 @@ export default function PinnedModelsSection({
 						Pinned models
 					</DropdownMenuSubTrigger>
 					<DropdownMenuPortal>
-						<DropdownMenuSubContent className="ml-2 w-max rounded-lg">
+						<DropdownMenuSubContent
+							className="w-max max-w-(--available-width) rounded-lg"
+							sideOffset={10}
+						>
 							{modelRows}
 						</DropdownMenuSubContent>
 					</DropdownMenuPortal>

@@ -96,7 +96,13 @@ export default function ModelPicker({
 							{provider.provider}
 						</DropdownMenuSubTrigger>
 						<DropdownMenuPortal>
-							<DropdownMenuSubContent className="mx-2 w-max">
+							<DropdownMenuSubContent
+								// Cap the width to the space beside the popup, so a wide
+								// submenu never overflows the viewport edge and gets
+								// shifted back onto the parent menu.
+								className="w-max max-w-(--available-width)"
+								sideOffset={10}
+							>
 								<ProviderModelList
 									models={provider.models}
 									onSelect={onSelect}
