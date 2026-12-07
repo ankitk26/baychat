@@ -4,29 +4,15 @@ import { ArrowClockwiseIcon, GitBranchIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useOpenRouterPreference } from "~/hooks/use-openrouter-preference";
-import { useProviderApiKeyStatus } from "~/hooks/use-provider-api-key-status";
 import { api } from "~/lib/confect-api";
 import { useConfectMutation } from "~/lib/confect-query";
-import { getAccessibleModels } from "~/lib/get-accessible-models";
 import { useSharedChatContext } from "~/providers/chat-provider";
 import { useCustomizationStore } from "~/stores/customization-store";
 import { modelStoreActions, useModelStore } from "~/stores/model-store";
 import type { CustomUIMessage, Model } from "~/types";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./app-tooltip";
 import { DropdownMenuSeparatorWithText } from "./dropdown-menu-separator-with-text";
-import ModelProviderIcon from "./model-provider-icon";
-import ProviderModelList from "./provider-model-list";
-import { Button } from "./ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuPortal,
-	DropdownMenuSub,
-	DropdownMenuSubContent,
-	DropdownMenuSubTrigger,
-	DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+import ModelPicker from "./model-picker";
+import { DropdownMenuItem } from "./ui/dropdown-menu";
 
 type Props = {
 	message: CustomUIMessage;
@@ -41,14 +27,9 @@ export default function BranchOffButton({ message, sendMessage }: Props) {
 	const selectedModel = useModelStore((store) => store.selectedModel);
 	const isWebSearchEnabled = useModelStore((store) => store.isWebSearchEnabled);
 
-	const { status: apiKeyStatus } = useProviderApiKeyStatus();
 	const { value: persistedUseOpenRouter } = useOpenRouterPreference();
 	const customSystemPrompt = useCustomizationStore(
 		(store) => store.customSystemPrompt,
-	);
-	const accessibleModels = getAccessibleModels(
-		apiKeyStatus,
-		persistedUseOpenRouter,
 	);
 
 	const branchOffChatMutation = useMutation({
@@ -116,47 +97,29 @@ export default function BranchOffButton({ message, sendMessage }: Props) {
 	}
 
 	return (
-		<DropdownMenu>
-			<Tooltip>
-				<DropdownMenuTrigger
-					render={
-						<TooltipTrigger render={<Button size="icon" variant="ghost" />}>
-							<GitBranchIcon />
-						</TooltipTrigger>
-					}
-				/>
-				<TooltipContent>Branch off</TooltipContent>
-			</Tooltip>
-			<DropdownMenuContent className="w-60">
-				<DropdownMenuItem
-					className="flex items-center gap-3 py-2.5 text-xs"
-					onClick={() => handleBranchOff(selectedModel)}
-				>
-					<ArrowClockwiseIcon className="size-4" />
-					Branch off
-				</DropdownMenuItem>
-
-				<DropdownMenuSeparatorWithText>
-					or switch model
-				</DropdownMenuSeparatorWithText>
-
-				{accessibleModels.map((provider) => (
-					<DropdownMenuSub key={provider.key}>
-						<DropdownMenuSubTrigger className="flex items-center gap-3 py-2.5 text-xs">
-							<ModelProviderIcon provider={provider.key} />
-							{provider.provider}
-						</DropdownMenuSubTrigger>
-						<DropdownMenuPortal>
-							<DropdownMenuSubContent className="mx-2 w-max">
-								<ProviderModelList
-									models={provider.models}
-									onSelect={handleBranchOff}
-								/>
-							</DropdownMenuSubContent>
-						</DropdownMenuPortal>
-					</DropdownMenuSub>
-				))}
-			</DropdownMenuContent>
-		</DropdownMenu>
+		<ModelPicker
+			onSelect={handleBranchOff}
+			pinned
+			trigger={<GitBranchIcon />}
+			triggerProps={{ size: "icon", variant: "ghost" }}
+			triggerTooltip="Branch off"
+			contentClassName="w-60"
+			header={
+				<>
+					<DropdownMenuItem
+						className="flex items-center gap-3 py-2.5 text-xs"
+						onSelect={() => {
+							handleBranchOff(selectedModel);
+						}}
+					>
+						<ArrowClockwiseIcon className="size-4" />
+						Branch off
+					</DropdownMenuItem>
+					<DropdownMenuSeparatorWithText>
+						or switch model
+					</DropdownMenuSeparatorWithText>
+				</>
+			}
+		/>
 	);
 }

@@ -38,7 +38,7 @@ export default function ProviderModelList({ models, onSelect }: Props) {
 				<DropdownMenuItem
 					className="py-2.5 text-xs text-muted-foreground"
 					closeOnSelect={false}
-					onClick={() => {
+					onSelect={() => {
 						setShowAll((prev) => !prev);
 					}}
 				>

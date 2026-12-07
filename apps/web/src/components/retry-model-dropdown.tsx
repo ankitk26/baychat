@@ -2,30 +2,17 @@ import type { UseChatHelpers } from "@ai-sdk/react";
 import { GlobeIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
+import { MenuCheckboxItem } from "@ui-sdk/react/menu";
 import { useOpenRouterPreference } from "~/hooks/use-openrouter-preference";
-import { useProviderApiKeyStatus } from "~/hooks/use-provider-api-key-status";
 import { api } from "~/lib/confect-api";
 import { useConfectMutation } from "~/lib/confect-query";
-import { getAccessibleModels } from "~/lib/get-accessible-models";
 import { getModelByOpenRouterId } from "~/lib/get-model-by-id";
 import { useCustomizationStore } from "~/stores/customization-store";
 import { modelStoreActions, useModelStore } from "~/stores/model-store";
 import type { CustomUIMessage, Model } from "~/types";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./app-tooltip";
 import { DropdownMenuSeparatorWithText } from "./dropdown-menu-separator-with-text";
-import ModelProviderIcon from "./model-provider-icon";
-import ProviderModelList from "./provider-model-list";
-import { Button } from "./ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuPortal,
-	DropdownMenuSub,
-	DropdownMenuSubContent,
-	DropdownMenuSubTrigger,
-	DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+import ModelPicker from "./model-picker";
+import { DropdownMenuItem } from "./ui/dropdown-menu";
 import { Switch } from "./ui/switch";
 
 type Props = {
@@ -40,15 +27,9 @@ export default function RetryModelDropdown(props: Props) {
 	const { chatId } = useParams({ strict: false });
 	const selectedModel = useModelStore((store) => store.selectedModel);
 	const isWebSearchEnabled = useModelStore((store) => store.isWebSearchEnabled);
-	const { status: apiKeyStatus } = useProviderApiKeyStatus();
 	const { value: persistedUseOpenRouter } = useOpenRouterPreference();
 	const customSystemPrompt = useCustomizationStore(
 		(store) => store.customSystemPrompt,
-	);
-
-	const accessibleModels = getAccessibleModels(
-		apiKeyStatus,
-		persistedUseOpenRouter,
 	);
 
 	const deleteMessagesMutation = useMutation({
@@ -117,63 +98,50 @@ export default function RetryModelDropdown(props: Props) {
 	}
 
 	return (
-		<DropdownMenu>
-			<Tooltip>
-				<DropdownMenuTrigger
-					render={
-						<TooltipTrigger render={<Button size="icon" variant="ghost" />}>
-							<ArrowClockwiseIcon />
-						</TooltipTrigger>
-					}
-				/>
-				<TooltipContent>Retry message</TooltipContent>
-			</Tooltip>
-			<DropdownMenuContent className="w-60">
-				{/* Web Search switch */}
-				<div className="flex items-center justify-between px-2 py-2.5">
-					<label
-						className="flex items-center gap-2"
-						htmlFor="web-search-switch"
-					>
-						<GlobeIcon className="size-4" />
-						<span className="text-xs">Web Search</span>
-					</label>
-					<Switch
-						id="web-search-switch"
+		<ModelPicker
+			onSelect={handleRetry}
+			pinned
+			trigger={<ArrowClockwiseIcon />}
+			triggerProps={{ size: "icon", variant: "ghost" }}
+			triggerTooltip="Retry message"
+			contentClassName="w-60"
+			header={
+				<>
+					<MenuCheckboxItem
+						value="web-search"
 						checked={isWebSearchEnabled}
 						onCheckedChange={modelStoreActions.toggleIsWebSearch}
-					/>
-				</div>
-
-				<DropdownMenuItem
-					className="flex items-center gap-3 py-2.5 text-xs"
-					onClick={handleRetryUsingSameModel}
-				>
-					<ArrowClockwiseIcon className="size-4" />
-					Retry same
-				</DropdownMenuItem>
-
-				<DropdownMenuSeparatorWithText>
-					or switch model
-				</DropdownMenuSeparatorWithText>
-
-				{accessibleModels.map((provider) => (
-					<DropdownMenuSub key={provider.key}>
-						<DropdownMenuSubTrigger className="flex items-center gap-3 py-2.5 text-xs">
-							<ModelProviderIcon provider={provider.key} />
-							{provider.provider}
-						</DropdownMenuSubTrigger>
-						<DropdownMenuPortal>
-							<DropdownMenuSubContent className="mx-2 w-max">
-								<ProviderModelList
-									models={provider.models}
-									onSelect={handleRetry}
-								/>
-							</DropdownMenuSubContent>
-						</DropdownMenuPortal>
-					</DropdownMenuSub>
-				))}
-			</DropdownMenuContent>
-		</DropdownMenu>
+						// The focused row inverts (light pill in dark mode, dark
+						// pill in light mode), so the switch needs highlighted-
+						// state colors to stay legible on either surface.
+						className="group/menu-row flex cursor-default items-center justify-between rounded-md px-2 py-2.5 text-xs outline-hidden select-none ring-inset focus:bg-accent focus:text-accent-foreground focus:ring-1 focus:ring-ring/40"
+					>
+						<span className="flex items-center gap-2">
+							<GlobeIcon className="size-4" />
+							Web Search
+						</span>
+						<span className="pointer-events-none">
+							<Switch
+								checked={isWebSearchEnabled}
+								tabIndex={-1}
+								onCheckedChange={() => {}}
+								className="border-input shadow-xs dark:group-data-highlighted/menu-row:data-checked:bg-accent-foreground/40 dark:group-data-highlighted/menu-row:data-unchecked:bg-accent-foreground/40"
+								thumbClassName="dark:group-data-highlighted/menu-row:data-unchecked:bg-accent-foreground dark:group-data-highlighted/menu-row:data-checked:bg-primary"
+							/>
+						</span>
+					</MenuCheckboxItem>
+					<DropdownMenuItem
+						className="flex items-center gap-3 py-2.5 text-xs"
+						onSelect={handleRetryUsingSameModel}
+					>
+						<ArrowClockwiseIcon className="size-4" />
+						Retry same
+					</DropdownMenuItem>
+					<DropdownMenuSeparatorWithText>
+						or switch model
+					</DropdownMenuSeparatorWithText>
+				</>
+			}
+		/>
 	);
 }
