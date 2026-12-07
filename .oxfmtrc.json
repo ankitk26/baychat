@@ -4,15 +4,16 @@
 	"printWidth": 80,
 	"tabWidth": 2,
 	"ignorePatterns": [
-		"convex/_generated/**",
+		"packages/backend/confect/_generated/**",
+		"packages/backend/convex/_generated/**",
 		"bun.lock",
-		"src/routeTree.gen.ts"
+		"apps/web/src/routeTree.gen.ts"
 	],
 	"sortImports": {
 		"newlinesBetween": false
 	},
 	"sortTailwindcss": {
-		"stylesheet": "./src/styles.css",
+		"stylesheet": "./apps/web/src/styles.css",
 		"functions": ["clsx", "cn"]
 	}
 }

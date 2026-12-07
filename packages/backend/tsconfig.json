@@ -1,0 +1,8 @@
+{
+	"extends": "@baychat/config/tsconfig.base.json",
+	"compilerOptions": {
+		"types": ["node"]
+	},
+	"include": ["confect/**/*.ts", "convex/**/*.ts", "types/**/*.d.ts"],
+	"exclude": ["node_modules"]
+}

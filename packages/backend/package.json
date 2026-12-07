@@ -1,0 +1,30 @@
+{
+	"name": "@baychat/backend",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "convex dev",
+		"codegen": "confect codegen",
+		"deploy:convex": "confect codegen && convex deploy --yes",
+		"types": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@confect/core": "^11.0.0",
+		"@confect/server": "^11.0.0",
+		"@convex-dev/better-auth": "catalog:",
+		"better-auth": "catalog:",
+		"convex": "catalog:",
+		"convex-api-tokens": "^0.3.2",
+		"convex-helpers": "^0.1.138",
+		"effect": "catalog:",
+		"uuidv7": "^1.2.1",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@baychat/config": "workspace:*",
+		"@confect/cli": "^11.0.0",
+		"@types/node": "catalog:",
+		"typescript": "catalog:"
+	}
+}

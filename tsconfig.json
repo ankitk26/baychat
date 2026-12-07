@@ -1,18 +1,4 @@
 {
-	"compilerOptions": {
-		"jsx": "react-jsx",
-		"moduleResolution": "Bundler",
-		"module": "ESNext",
-		"target": "ES2022",
-		"skipLibCheck": true,
-		"strictNullChecks": true,
-		"strict": true,
-		"noUnusedLocals": true,
-		"noUnusedParameters": true,
-		"paths": {
-			"~/*": ["./src/*"],
-			"*": ["./*"]
-		}
-	},
-	"exclude": ["tools/oxlint/anti-slop"]
+	"extends": "@baychat/config/tsconfig.base.json",
+	"exclude": ["tools/oxlint/anti-slop/**"]
 }

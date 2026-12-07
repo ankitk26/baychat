@@ -149,15 +149,31 @@ It supports multiple AI providers, real-time messaging, and chat organization.
 5. Run the development server (this starts both the app and Convex):
 
    ```bash
-   pnpm run dev:all
+   pnpm dev
    ```
 
    Or, run them separately in two terminals:
 
    ```bash
-   pnpm run dev          # starts the Vite app
-   npx convex dev        # starts the Convex backend
+   pnpm dev:web          # starts the Vite app (apps/web)
+   pnpm dev:convex       # starts the Convex backend (packages/backend)
    ```
+
+## Project structure
+
+This is a pnpm workspace monorepo:
+
+```text
+apps/web               # TanStack Start app (Vite, React)
+packages/backend       # Convex + Confect backend (@baychat/backend)
+packages/config        # Shared tsconfig base (@baychat/config)
+tools/oxlint           # Local oxlint anti-slop plugin
+```
+
+Shared code used by both the app and the backend lives in
+`packages/backend/confect/lib` and is imported from the app via the
+`@backend/*` alias. Convex-generated types are imported via `@convex/*` and
+Confect-generated files via `@confect/*`.
 
 6. Open your browser and navigate to `http://localhost:3000`
 

@@ -7,9 +7,9 @@
 	"ignorePatterns": [
 		".agents/**",
 		"tools/oxlint/anti-slop/**",
-		"confect/_generated/**",
-		"convex/**",
-		"routeTree.gen.ts"
+		"packages/backend/confect/_generated/**",
+		"packages/backend/convex/**",
+		"apps/web/src/routeTree.gen.ts"
 	],
 	"jsPlugins": [
 		{

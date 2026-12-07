@@ -1,3 +1,23 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  "@convex-dev/better-auth": 0.13.1
+  "@convex-dev/react-query": 0.1.0
+  "@types/node": ^26.6.11
+  "@types/react": ^19.3.3
+  "@types/react-dom": ^19.3.0
+  better-auth: 1.7.25
+  convex: ^1.51.1
+  effect: ^4.2.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  tailwindcss: ^4.3.5
+  typescript: ^7.0.2
+  zod: ^4.6.7
+
 allowBuilds:
   esbuild: true
+
 minimumReleaseAge: 1440

@@ -1,0 +1,15 @@
+{
+	"extends": "@baychat/config/tsconfig.base.json",
+	"compilerOptions": {
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"paths": {
+			"~/*": ["./src/*"],
+			"@backend/*": ["../../packages/backend/confect/lib/*"],
+			"@confect/_generated/*": ["../../packages/backend/confect/_generated/*"],
+			"@convex/_generated/*": ["../../packages/backend/convex/_generated/*"]
+		}
+	},
+	"include": ["**/*.ts", "**/*.tsx"],
+	"exclude": ["node_modules"]
+}
