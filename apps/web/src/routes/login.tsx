@@ -5,7 +5,7 @@ import {
 	SpinnerIcon,
 } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { authClient } from "~/lib/auth-client";
 
@@ -17,6 +17,15 @@ function RouteComponent() {
 	const [loadingProvider, setLoadingProvider] = useState<
 		"google" | "github" | null
 	>(null);
+
+	// The OAuth flow navigates the page away; coming back (browser back/forward,
+	// tab restore) resumes the page from the back/forward cache with stale
+	// loading state, so reset whenever the page is shown again.
+	useEffect(() => {
+		const handlePageShow = () => setLoadingProvider(null);
+		window.addEventListener("pageshow", handlePageShow);
+		return () => window.removeEventListener("pageshow", handlePageShow);
+	}, []);
 
 	const handleLogin = async (provider: "google" | "github") => {
 		setLoadingProvider(provider);
