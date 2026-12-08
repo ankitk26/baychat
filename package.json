@@ -23,6 +23,7 @@
 	"devDependencies": {
 		"@baychat/config": "workspace:*",
 		"@oxlint/plugins": "1.96.0",
+		"convex": "catalog:",
 		"oxfmt": "^0.81.0",
 		"oxlint": "^1.96.0",
 		"typescript": "catalog:"
