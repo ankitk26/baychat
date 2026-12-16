@@ -5,6 +5,8 @@ export type ChatErrorCode =
 	| "missing_api_key"
 	| "invalid_api_key"
 	| "rate_limited"
+	| "insufficient_credits"
+	| "context_length_exceeded"
 	| "model_unavailable"
 	| "provider_unavailable"
 	| "unknown";
@@ -52,6 +54,9 @@ const getStatus = (error: unknown): number | undefined => {
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- thrown values arrive untyped from providers; Error inspection is the parser
 const getErrorText = (error: unknown): string =>
 	error instanceof Error ? error.message : String(error);
+
+const hasAny = (text: string, phrases: readonly string[]): boolean =>
+	phrases.some((phrase) => text.includes(phrase));
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- this function IS the parse boundary for thrown values
 export const normalizeChatError = (error: unknown): ChatError => {
@@ -101,33 +106,93 @@ export const normalizeChatError = (error: unknown): ChatError => {
 	}
 
 	if (
-		lowerMessage.includes("model not found") ||
-		lowerMessage.includes("model is not available") ||
-		lowerMessage.includes("does not exist")
+		status === 402 ||
+		hasAny(lowerMessage, [
+			"insufficient credit",
+			"credit balance",
+			"out of credit",
+			"payment required",
+			"billing",
+			"quota exhausted",
+			"quota exceeded",
+		])
 	) {
 		return new ChatError(
-			"model_unavailable",
-			"This model is currently unavailable. Please try another model.",
+			"insufficient_credits",
+			"The account used for this request is out of credits. Add credits or switch to a different model.",
+			402,
+		);
+	}
+
+	if (
+		status === 413 ||
+		hasAny(lowerMessage, [
+			"context length",
+			"context window",
+			"maximum context",
+			"token limit",
+			"too many tokens",
+			"prompt is too long",
+			"input is too long",
+			"exceeds the maximum",
+		])
+	) {
+		return new ChatError(
+			"context_length_exceeded",
+			"This chat is too long for the selected model. Start a new chat or choose a model with a larger limit.",
 			400,
 		);
 	}
 
 	if (
-		lowerMessage.includes("timeout") ||
-		lowerMessage.includes("timed out") ||
-		lowerMessage.includes("fetch failed") ||
-		lowerMessage.includes("network")
+		hasAny(lowerMessage, [
+			"model not found",
+			"model is not available",
+			"not available in the trial",
+			"does not exist",
+			"no endpoints found",
+			"not enabled for this key",
+			"unknown model",
+			"unsupported model",
+			"invalid model",
+			"does not support image",
+			"image generation is not supported",
+		])
+	) {
+		return new ChatError(
+			"model_unavailable",
+			"This model isn't available right now. Try another model, or check your model access in Settings.",
+			400,
+		);
+	}
+
+	if (
+		(status !== undefined && status >= 500) ||
+		hasAny(lowerMessage, [
+			"timeout",
+			"timed out",
+			"fetch failed",
+			"network",
+			"service unavailable",
+			"bad gateway",
+			"internal server error",
+			"provider returned error",
+			"upstream",
+			"overloaded",
+			"server error",
+			"temporarily unavailable",
+		])
 	) {
 		return new ChatError(
 			"provider_unavailable",
-			"The AI provider could not be reached. Please try again in a moment.",
+			"The provider is having trouble right now. Please try again in a moment or switch to another model.",
 			503,
 		);
 	}
 
 	return new ChatError(
 		"unknown",
-		"Something went wrong while generating the response. Please try again.",
+		"The response couldn't be generated. Please try again or switch to a different model.",
 		500,
 	);
 };

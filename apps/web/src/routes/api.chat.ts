@@ -470,7 +470,7 @@ const chatProgram = (request: Request) =>
 				onError: (error) => {
 					releaseTrialMessage();
 					const chatError = normalizeChatError(error);
-					console.error("toUIMessageStream error:", chatError.code);
+					console.error("toUIMessageStream error:", chatError.code, error);
 					return chatError.message;
 				},
 			}),
