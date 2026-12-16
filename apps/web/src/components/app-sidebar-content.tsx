@@ -4,9 +4,11 @@ import { toast } from "sonner";
 import {
 	ChatDndProvider,
 	type ChatDropTarget,
+	type DraggableChat,
 } from "~/components/chat-dnd-provider";
 import { api } from "~/lib/confect-api";
 import { useConfectMutation } from "~/lib/confect-query";
+import { chatActionStoreActions } from "~/stores/chat-actions-store";
 import AddFolderDialog from "./add-folder-dialog";
 import AppSidebarFolders from "./app-sidebar-folders";
 import ChatRenameDialog from "./chat-rename-dialog";
@@ -38,33 +40,34 @@ export default function AppSidebarContent() {
 
 	return (
 		<ChatDndProvider
-			onDrop={(chatId, target: ChatDropTarget) => {
-				// SAFETY: the drag keys are the same Convex ids the sidebar rows
-				// carry as strings via their data attributes.
+			onDrop={(chat: DraggableChat, target: ChatDropTarget) => {
 				switch (target.kind) {
 					case "folder":
 						updateChatFolderMutation.mutate({
-							// SAFETY: the drag row carried the chat id as a string.
-							chatId: chatId as Id<"chats">,
+							chatId: chat._id,
 							// SAFETY: the drag row carried the folder id as a string.
 							folderId: target.folderId as Id<"folders">,
 						});
 						break;
 					case "unfiled":
 						updateChatFolderMutation.mutate({
-							// SAFETY: the drag row carried the chat id as a string.
-							chatId: chatId as Id<"chats">,
+							chatId: chat._id,
 							folderId: undefined,
 						});
 						break;
 					case "pinned":
 						setChatPinMutation.mutate({
 							chat: {
-								// SAFETY: the drag row carried the chat id as a string.
-								chatId: chatId as Id<"chats">,
+								chatId: chat._id,
 								isPinned: true,
 							},
 						});
+						break;
+					case "delete":
+						// Dropping on the trash opens the same confirmation
+						// dialog as the chat's own Delete menu item.
+						chatActionStoreActions.setSelectedChat(chat);
+						chatActionStoreActions.setIsDeleteModalOpen(true);
 						break;
 				}
 			}}

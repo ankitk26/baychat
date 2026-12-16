@@ -1,6 +1,9 @@
 import { Link, useParams } from "@tanstack/react-router";
+import { useSelector } from "@tanstack/react-store";
 import { useChatDrag } from "~/hooks/use-chat-dnd";
+import { cn } from "~/lib/utils";
 import { useSharedChatContext } from "~/providers/chat-provider";
+import { chatDndStore, DELETE_TARGET } from "~/stores/chat-dnd-store";
 import type { SidebarChatType } from "~/types";
 import AppSidebarChatItemActions from "./app-sidebar-chat-item-actions";
 import BranchedChatIndicator from "./branched-chat-indicator";
@@ -15,7 +18,11 @@ export default function AppSidebarChatItem({ chat }: Props) {
 	const { clearChat } = useSharedChatContext();
 	const { isMobile, setOpenMobile } = useSidebar();
 	const isActive = chatId === chat.uuid;
-	const { dragging, onPointerDown } = useChatDrag(chat._id);
+	const { dragging, onPointerDown } = useChatDrag(chat);
+	const overDelete = useSelector(
+		chatDndStore,
+		(s) => s.draggedChatId === chat._id && s.overFolderId === DELETE_TARGET,
+	);
 
 	const handleClick = () => {
 		if (chatId === chat.uuid) {
@@ -30,7 +37,12 @@ export default function AppSidebarChatItem({ chat }: Props) {
 
 	return (
 		<SidebarMenuItem
-			className={dragging ? "relative opacity-40" : "relative select-none"}
+			className={cn(
+				"relative",
+				dragging && "opacity-40",
+				!dragging && "select-none",
+				overDelete && "opacity-100 ring-1 ring-destructive ring-inset",
+			)}
 			onPointerDown={onPointerDown}
 		>
 			{/* Native anchor drag would take the pointer over before the */}

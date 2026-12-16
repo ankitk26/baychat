@@ -6,6 +6,9 @@ export const UNFILED_TARGET = "__unfiled__";
 /** data-folder-target value marking the pinned chats section. */
 export const PINNED_TARGET = "__pinned__";
 
+/** data-folder-target value marking the delete button by the Chats heading. */
+export const DELETE_TARGET = "__delete__";
+
 export type ChatDndState = {
 	/** The chat row currently carried by a pointer drag, if any. */
 	draggedChatId: string | null;

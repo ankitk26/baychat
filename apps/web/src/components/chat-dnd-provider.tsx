@@ -1,13 +1,21 @@
+import type { Id } from "@convex/_generated/dataModel";
 import { createContext, useContext, useMemo } from "react";
+
+export type DraggableChat = {
+	_id: Id<"chats">;
+	title: string;
+	uuid: string;
+};
 
 export type ChatDropTarget =
 	| { kind: "folder"; folderId: string }
 	| { kind: "unfiled" }
-	| { kind: "pinned" };
+	| { kind: "pinned" }
+	| { kind: "delete" };
 
 type ChatDndContextValue = {
 	/** Fires on drop with the dragged chat and where it landed. */
-	onDrop: (chatId: string, target: ChatDropTarget) => void;
+	onDrop: (chat: DraggableChat, target: ChatDropTarget) => void;
 };
 
 const ChatDndContext = createContext<ChatDndContextValue | null>(null);

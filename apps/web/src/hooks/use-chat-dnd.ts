@@ -10,10 +10,12 @@ import { useMemo } from "react";
 import {
 	useChatDnd,
 	type ChatDropTarget,
+	type DraggableChat,
 } from "~/components/chat-dnd-provider";
 import {
 	chatDndStore,
 	chatDndStoreActions,
+	DELETE_TARGET,
 	PINNED_TARGET,
 	UNFILED_TARGET,
 } from "~/stores/chat-dnd-store";
@@ -27,9 +29,10 @@ const findFolderId = (x: number, y: number) => {
 	);
 };
 
-/** Starts a pointer drag of a chat row; a drop over a folder files it. */
-export function useChatDrag(chatId: string) {
+/** Starts a pointer drag of a chat row; it can be filed or sent to delete. */
+export function useChatDrag(chat: DraggableChat) {
 	const { onDrop } = useChatDnd();
+	const chatId = chat._id;
 	const dragging = useSelector(chatDndStore, (s) => s.draggedChatId === chatId);
 
 	const onPointerDown = useMemo(
@@ -75,23 +78,25 @@ export function useChatDrag(chatId: string) {
 					let target: ChatDropTarget | null = null;
 					if (hit !== null) {
 						target =
-							hit === UNFILED_TARGET
-								? { kind: "unfiled" }
-								: hit === PINNED_TARGET
-									? { kind: "pinned" }
-									: { kind: "folder", folderId: hit };
+							hit === DELETE_TARGET
+								? { kind: "delete" }
+								: hit === UNFILED_TARGET
+									? { kind: "unfiled" }
+									: hit === PINNED_TARGET
+										? { kind: "pinned" }
+										: { kind: "folder", folderId: hit };
 					}
 					scroll.stop();
 					preview?.remove();
 					chatDndStoreActions.setDraggedChatId(null);
 					chatDndStoreActions.setOverFolderId(null);
 					if (target !== null) {
-						onDrop(chatId, target);
+						onDrop(chat, target);
 					}
 				},
 			});
 		},
-		[chatId, onDrop],
+		[chat, onDrop],
 	);
 
 	return { dragging, onPointerDown };

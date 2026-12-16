@@ -3,9 +3,12 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useChatDropTarget } from "~/hooks/use-chat-dnd";
 import { api } from "~/lib/confect-api";
 import { useConfectMutation } from "~/lib/confect-query";
+import { cn } from "~/lib/utils";
 import { useSharedChatContext } from "~/providers/chat-provider";
+import { DELETE_TARGET } from "~/stores/chat-dnd-store";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -23,6 +26,7 @@ export default function DeleteAllChatsAlertDialog() {
 	const { clearChat } = useSharedChatContext();
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const navigate = useNavigate();
+	const { over, dragTargetProps } = useChatDropTarget(DELETE_TARGET);
 
 	const deleteAllChatsMutation = useMutation({
 		mutationFn: useConfectMutation(api.chats.deleteAll),
@@ -41,11 +45,16 @@ export default function DeleteAllChatsAlertDialog() {
 			<AlertDialogTrigger
 				render={
 					<Button
+						{...dragTargetProps}
 						onClick={() => setIsDialogOpen(true)}
 						size="icon"
 						variant="ghost"
-						className="h-6 w-6 shrink-0"
-						title="Delete all chats"
+						className={cn(
+							"h-6 w-6 shrink-0",
+							over &&
+								"bg-destructive/10 text-destructive ring-2 ring-destructive ring-offset-1 ring-offset-sidebar",
+						)}
+						title={over ? "Drop to delete chat" : "Delete all chats"}
 					>
 						<TrashIcon className="size-3.5" />
 					</Button>
