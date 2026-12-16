@@ -61,6 +61,9 @@ export const messageMetadataSchema = Schema.Struct({
 	modelId: Schema.optional(Schema.String),
 	modelName: Schema.optional(Schema.String),
 	totalTokens: Schema.optional(Schema.Number),
+	// Set when response generation failed; cleared when the message is
+	// retried successfully.
+	generationError: Schema.optional(Schema.String),
 });
 export type MessageMetadata = typeof messageMetadataSchema.Type;
 // system role not needed for now

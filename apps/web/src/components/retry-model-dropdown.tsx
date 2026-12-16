@@ -56,7 +56,11 @@ export default function RetryModelDropdown(props: Props) {
 		deleteMessagesMutation.mutate({
 			currentMessageSourceId: deletionAnchorMessage.id,
 			chatId,
-			deleteCurrentMessage: deletionAnchorMessage.role === "assistant",
+			// A failed response is stored with its error reason and must be
+			// removed too, otherwise the persisted error banner would stay.
+			deleteCurrentMessage:
+				deletionAnchorMessage.role === "assistant" ||
+				props.nextMessage?.metadata?.generationError !== undefined,
 		});
 
 		await regenerate({

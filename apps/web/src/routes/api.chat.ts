@@ -414,7 +414,13 @@ const chatProgram = (request: Request) =>
 				: undefined;
 
 		const modelMessages = yield* Effect.promise(() =>
-			convertToModelMessages(transformMessagesForModel(messages)),
+			convertToModelMessages(
+				// Failed responses are stored with their error reason and may
+				// have no parts; they carry no content for the model.
+				transformMessagesForModel(messages).filter(
+					(message) => message.role !== "assistant" || message.parts.length > 0,
+				),
+			),
 		);
 
 		const result = streamText({
@@ -447,9 +453,17 @@ const chatProgram = (request: Request) =>
 					}
 				},
 				sendSources: isWebSearchEnabled,
-				onFinish: async ({ responseMessage, isAborted }) => {
+				onFinish: async ({ responseMessage, isAborted, outcome }) => {
 					if (isAborted || request.signal.aborted) return;
-					if (!chatId || responseMessage.parts.length === 0) return;
+					if (!chatId) return;
+
+					// A failed outcome means the response never completed; keep
+					// the normalized reason so it survives page refreshes.
+					const generationError =
+						outcome.status === "failed"
+							? normalizeChatError(outcome.error).message
+							: undefined;
+					if (!generationError && responseMessage.parts.length === 0) return;
 
 					// Process all parts (filter types, truncate reasoning, upload images)
 					const { partsToSave } = await processMessageParts(
@@ -462,7 +476,11 @@ const chatProgram = (request: Request) =>
 							chatId,
 							parts: JSON.stringify(partsToSave),
 							role: "assistant",
-							metadata: JSON.stringify(responseMessage.metadata),
+							metadata: JSON.stringify(
+								generationError
+									? { ...responseMessage.metadata, generationError }
+									: responseMessage.metadata,
+							),
 							sourceMessageId: responseMessage.id,
 						},
 					});

@@ -2,14 +2,14 @@ import { TerminalIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription } from "./ui/alert";
 
 type Props = {
-	error: Error;
+	message: string;
 };
 
-export default function AiResponseAlert({ error }: Props) {
+export default function AiResponseAlert({ message }: Props) {
 	return (
 		<Alert className="mb-8" variant="destructive">
 			<TerminalIcon />
-			<AlertDescription>{error.message}</AlertDescription>
+			<AlertDescription>{message}</AlertDescription>
 		</Alert>
 	);
 }

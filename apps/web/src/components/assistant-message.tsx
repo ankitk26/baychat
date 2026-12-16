@@ -10,6 +10,7 @@ import { useAppearanceStore } from "~/stores/appearance-store";
 import type { CustomUIMessage } from "~/types";
 import AIGeneratedImages from "./ai-generated-images";
 import AIResponseContent from "./ai-response-content";
+import AiResponseAlert from "./ai-response-error";
 import AIResponseReasoning from "./ai-response-reasoning";
 import AIResponseSources from "./ai-response-sources";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./app-tooltip";
@@ -40,6 +41,7 @@ export default React.memo(function AssistantMessage(props: Props) {
 		wasStopped,
 	} = props;
 	const showTokenUsage = useAppearanceStore((store) => store.showTokenUsage);
+	const generationError = message.metadata?.generationError;
 	const isImageMessage =
 		isGeneratingImage ||
 		isImageGenerationModel({
@@ -53,6 +55,9 @@ export default React.memo(function AssistantMessage(props: Props) {
 
 	if (message.parts.length === 0 || (isImageMessage && !hasRenderableParts)) {
 		if (!isChatActive) {
+			if (generationError) {
+				return <AiResponseAlert message={generationError} />;
+			}
 			if (wasStopped) {
 				return (
 					<Alert className="mb-8 border-border">
@@ -86,6 +91,10 @@ export default React.memo(function AssistantMessage(props: Props) {
 			/>
 			<AIGeneratedImages parts={message.parts} />
 			<AIResponseSources parts={message.parts} />
+
+			{generationError && !isChatActive && (
+				<AiResponseAlert message={generationError} />
+			)}
 
 			{wasStopped && !isChatActive && (
 				<Alert className="border-border">

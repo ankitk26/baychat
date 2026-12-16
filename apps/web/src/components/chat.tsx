@@ -64,6 +64,19 @@ export default function Chat({
 	const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const [inputHeight, setInputHeight] = useState(120); // Default estimate
 	const [wasStopped, setWasStopped] = useState(false);
+	// The chat error is kept here so it stays visible when the user sends
+	// a new message; only a retry clears it (see handleRegenerate).
+	const [stickyError, setStickyError] = useState<string | null>(null);
+
+	useEffect(() => {
+		if (error?.message) {
+			setStickyError(error.message);
+		}
+	}, [error?.message]);
+
+	useEffect(() => {
+		setStickyError(null);
+	}, [chatId]);
 
 	const handleStop = () => {
 		setWasStopped(true);
@@ -81,6 +94,7 @@ export default function Chat({
 		...args: Parameters<ChatRegenerateFunction>
 	) => {
 		setWasStopped(false);
+		setStickyError(null);
 		return regenerate(...args);
 	};
 
@@ -155,6 +169,12 @@ export default function Chat({
 			.filter((message) => message.role === "assistant")
 			.flatMap((message) => message.parts)
 			.find(isImageFilePart)?.url ?? null;
+	const displayError = stickyError ?? error?.message ?? null;
+	// The failed turn renders its own persisted error banner once the
+	// refetched message list carries it; don't show the bottom alert too.
+	const hasPersistedGenerationError = [...messages]
+		.reverse()
+		.find((message) => message.role === "assistant")?.metadata?.generationError;
 
 	return (
 		<div className="relative mx-auto flex h-full min-h-0 w-full flex-col">
@@ -211,7 +231,9 @@ export default function Chat({
 														</div>
 													)}
 
-												{error && <AiResponseAlert error={error} />}
+												{displayError && !hasPersistedGenerationError && (
+													<AiResponseAlert message={displayError} />
+												)}
 											</>
 										)}
 									</div>
