@@ -12,10 +12,13 @@ const getAll = FunctionImpl.make(imageGenerationsSpec, "getAll", () =>
 		const { user } = yield* CurrentUser;
 		const reader = yield* DatabaseReader;
 
-		return yield* reader
-			.table(imageGenerationsTable)
-			.index("by_user", (q) => q.eq("userId", user._id))
-			.collect();
+		return yield* (
+			reader
+				.table(imageGenerationsTable)
+				// _creationTime is the index tiebreak, so "desc" reads newest first.
+				.index("by_user", (q) => q.eq("userId", user._id), "desc")
+				.collect()
+		);
 	}).pipe(Effect.orDie),
 );
 

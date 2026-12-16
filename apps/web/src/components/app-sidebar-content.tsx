@@ -28,8 +28,11 @@ export default function AppSidebarContent() {
 	});
 	const setChatPinMutation = useMutation({
 		mutationFn: useConfectMutation(api.chats.setChatPin),
-		onSuccess: () => {
-			toast.success("Chat pinned");
+		onSuccess: (
+			_data,
+			variables: { chat: { chatId: Id<"chats">; isPinned: boolean } },
+		) => {
+			toast.success(variables.chat.isPinned ? "Chat pinned" : "Chat unpinned");
 		},
 		onError: () => {
 			toast.error("Could not pin chat", {
@@ -54,6 +57,17 @@ export default function AppSidebarContent() {
 							chatId: chat._id,
 							folderId: undefined,
 						});
+						// Moving a pinned chat out of the pinned section
+						// needs an explicit unpin; updateChatFolder only
+						// touches the folder.
+						if (chat.isPinned) {
+							setChatPinMutation.mutate({
+								chat: {
+									chatId: chat._id,
+									isPinned: false,
+								},
+							});
+						}
 						break;
 					case "pinned":
 						setChatPinMutation.mutate({

@@ -47,6 +47,13 @@ export function useChatDrag(chat: DraggableChat) {
 			let lastY = event.clientY;
 			let preview: DragPreview | undefined;
 			let overFolderId: string | null = null;
+			// onEnd also runs for plain clicks where the drag never
+			// started, so only treat a release as a drop after onStart.
+			let didStart = false;
+			// The section the drag started in; a release over it is a
+			// no-op, not a drop (a jittery click must not re-pin or
+			// re-file the chat).
+			let sourceTargetId: string | null = null;
 			const scroll = createAutoScroll({
 				onScroll: () => {
 					overFolderId = findFolderId(lastX, lastY);
@@ -57,7 +64,9 @@ export function useChatDrag(chat: DraggableChat) {
 			bindDrag(el, event.nativeEvent, {
 				threshold: dragThreshold,
 				cancelOnEscape: true,
-				onStart: () => {
+				onStart: (startEvent) => {
+					didStart = true;
+					sourceTargetId = findFolderId(startEvent.clientX, startEvent.clientY);
 					preview = bindDragPreview(el, { x: lastX, y: lastY });
 					chatDndStoreActions.setDraggedChatId(chatId);
 				},
@@ -76,7 +85,7 @@ export function useChatDrag(chat: DraggableChat) {
 						? null
 						: (findFolderId(lastX, lastY) ?? overFolderId);
 					let target: ChatDropTarget | null = null;
-					if (hit !== null) {
+					if (didStart && hit !== null && hit !== sourceTargetId) {
 						target =
 							hit === DELETE_TARGET
 								? { kind: "delete" }

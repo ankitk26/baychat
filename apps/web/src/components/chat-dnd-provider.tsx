@@ -5,6 +5,7 @@ export type DraggableChat = {
 	_id: Id<"chats">;
 	title: string;
 	uuid: string;
+	isPinned: boolean;
 };
 
 export type ChatDropTarget =

@@ -7,6 +7,8 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "~/components/ui/dialog";
+import { Skeleton } from "~/components/ui/skeleton";
+import { cn } from "~/lib/utils";
 import GeneratedImageViewerDesktopActions from "./generated-image-viewer-desktop-actions";
 import GeneratedImageViewerMobileActions from "./generated-image-viewer-mobile-actions";
 
@@ -17,6 +19,8 @@ type Props = {
 	imgClassName?: string;
 	loading?: "eager" | "lazy";
 	mobileActionsSide?: "left" | "right";
+	/** Shown behind the image while it loads; only visible when the wrapper reserves space (e.g. `aspect-square`). */
+	placeholderClassName?: string;
 	storageId?: Id<"_storage">;
 	triggerClassName?: string;
 	wrapperClassName?: string;
@@ -29,11 +33,13 @@ export default function GeneratedImageViewer({
 	imgClassName = "h-auto w-full",
 	loading = "lazy",
 	mobileActionsSide = "right",
+	placeholderClassName,
 	storageId,
 	triggerClassName = "block w-full cursor-pointer p-0",
 	wrapperClassName = "group relative overflow-hidden rounded-lg border",
 }: Props) {
 	const [isOpen, setIsOpen] = useState(false);
+	const [isLoaded, setIsLoaded] = useState(false);
 
 	const handleDownload = async () => {
 		try {
@@ -76,11 +82,21 @@ export default function GeneratedImageViewer({
 					<DialogTrigger
 						render={
 							<button type="button" className={triggerClassName}>
+								{!isLoaded && (
+									<Skeleton
+										className={cn("absolute inset-0", placeholderClassName)}
+									/>
+								)}
 								<img
 									src={imageUrl}
 									alt={alt}
-									className={imgClassName}
+									className={cn(
+										"transition-opacity duration-300",
+										imgClassName,
+										!isLoaded && "opacity-0",
+									)}
 									loading={loading}
+									onLoad={() => setIsLoaded(true)}
 								/>
 							</button>
 						}
