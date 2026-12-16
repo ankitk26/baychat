@@ -10,20 +10,20 @@
 		"types": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@confect/core": "^11.0.0",
-		"@confect/server": "^11.0.0",
+		"@confect/core": "^12.0.0",
+		"@confect/server": "^12.0.0",
 		"@convex-dev/better-auth": "catalog:",
 		"better-auth": "catalog:",
 		"convex": "catalog:",
 		"convex-api-tokens": "^0.3.2",
-		"convex-helpers": "^0.1.138",
+		"convex-helpers": "^0.1.140",
 		"effect": "catalog:",
 		"uuidv7": "^1.2.1",
 		"zod": "catalog:"
 	},
 	"devDependencies": {
 		"@baychat/config": "workspace:*",
-		"@confect/cli": "^11.0.0",
+		"@confect/cli": "^12.0.0",
 		"@types/node": "catalog:",
 		"typescript": "catalog:"
 	}

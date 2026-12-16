@@ -1,11 +1,66 @@
 @layer ui-sdk;
 
 @import "katex/dist/katex.min.css";
-@import "@fontsource-variable/geist-mono";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/dm-sans";
+
+@font-face {
+	font-family: "OpenMono";
+	src: url("/fonts/openmono/OpenMono-Light.woff2") format("woff2");
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "OpenMono";
+	src: url("/fonts/openmono/OpenMono-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "OpenMono";
+	src: url("/fonts/openmono/OpenMono-Italic.woff2") format("woff2");
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "OpenMono";
+	src: url("/fonts/openmono/OpenMono-Medium.woff2") format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "OpenMono";
+	src: url("/fonts/openmono/OpenMono-SemiBold.woff2") format("woff2");
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "OpenMono";
+	src: url("/fonts/openmono/OpenMono-Bold.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "OpenMono";
+	src: url("/fonts/openmono/OpenMono-BoldItalic.woff2") format("woff2");
+	font-weight: 700;
+	font-style: italic;
+	font-display: swap;
+}
 
 @plugin "@tailwindcss/typography";
 
@@ -46,7 +101,7 @@
 	--color-sidebar-ring: var(--sidebar-ring);
 
 	--font-sans: "DM Sans Variable", sans-serif;
-	--font-mono: "Geist Mono Variable", monospace;
+	--font-mono: "OpenMono", monospace;
 	--font-serif: var(--font-serif);
 
 	--radius-sm: calc(var(--radius) - 4px);
@@ -105,7 +160,7 @@
 	--sidebar-border: oklch(0.923 0.003 48.717);
 	--sidebar-ring: oklch(0.709 0.01 56.259);
 	--font-serif: Georgia, serif;
-	--font-mono: "Geist Mono Variable", monospace;
+	--font-mono: "OpenMono", monospace;
 	--radius: 0.625rem;
 	--shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
 	--shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
@@ -253,7 +308,7 @@
 code,
 pre,
 code span {
-	font-family: "Geist Mono Variable", monospace;
+	font-family: "OpenMono", monospace;
 	font-variant-ligatures: none;
 }
 

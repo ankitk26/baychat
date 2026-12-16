@@ -109,6 +109,13 @@ const geminiModels = {
 			modelId: "gemini-nano-banana-2.1",
 			isFree: false,
 		},
+		{
+			name: "Nano Banana 3",
+			openRouterModelId: "google/gemini-nano-banana-3",
+			releasedAt: "2026-12-08",
+			modelId: "gemini-nano-banana-3",
+			isFree: false,
+		},
 	] as const,
 } as const;
 
@@ -317,6 +324,13 @@ const openAiModels = {
 			openRouterModelId: "openai/gpt-6.2-sol-pro",
 			releasedAt: "2026-11-17",
 			modelId: "gpt-6.2-sol-pro",
+			isFree: false,
+		},
+		{
+			name: "GPT 6.3 Astra",
+			openRouterModelId: "openai/gpt-6.3-astra",
+			releasedAt: "2026-12-11",
+			modelId: "gpt-6.3-astra",
 			isFree: false,
 		},
 	] as const,
@@ -675,6 +689,13 @@ const metaModels = {
 			modelId: "meta/muse-ember",
 			isFree: false,
 			releasedAt: "2026-11-09",
+		},
+		{
+			name: "Muse Ember 1.1",
+			openRouterModelId: "meta/muse-ember-1.1",
+			modelId: "meta/muse-ember-1.1",
+			isFree: false,
+			releasedAt: "2026-12-08",
 		},
 	] as const,
 } as const;
