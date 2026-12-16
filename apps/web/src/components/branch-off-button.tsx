@@ -46,7 +46,10 @@ export default function BranchOffButton({ message, sendMessage }: Props) {
 		const branchChatUuid = generateRandomUUID();
 
 		clearChat();
-		void navigate({ to: "/chat/$chatId", params: { chatId: branchChatUuid } });
+		navigate({
+			to: "/chat/$chatId",
+			params: { chatId: branchChatUuid },
+		}).catch(() => {});
 
 		branchOffChatMutation.mutate({
 			branchedChatUuid: branchChatUuid,
@@ -73,7 +76,7 @@ export default function BranchOffButton({ message, sendMessage }: Props) {
 				},
 			});
 
-			void sendMessage(
+			sendMessage(
 				{
 					role: "user",
 					id: sourceMessageId,
@@ -88,7 +91,7 @@ export default function BranchOffButton({ message, sendMessage }: Props) {
 						customSystemPrompt,
 					},
 				},
-			);
+			).catch(() => {});
 		}
 	};
 

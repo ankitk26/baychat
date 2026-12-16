@@ -1,5 +1,5 @@
 import { FloppyDiskIcon } from "@phosphor-icons/react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Schema from "effect/Schema";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { apiKeyPreferencesStoreActions } from "~/stores/persisted-api-keys-store
 import { type ApiKeys, defaultApiKeys, type Provider } from "~/types";
 import ApiKeyInput from "./api-key-input";
 import ApiKeyOpenRouter from "./api-key-open-router";
+import { openRouterCreditsQueryKey } from "./openrouter-credits";
 import { Button } from "./ui/button";
 import { TabsContent } from "./ui/tabs";
 
@@ -95,6 +96,7 @@ export default function ApiKeysForm() {
 	const removeApiKey = useMutation({
 		mutationFn: useConfectMutation(api.providerApiKeys.remove),
 	});
+	const queryClient = useQueryClient();
 
 	useEffect(() => {
 		setUseOpenRouter(persistedUseOpenRouter);
@@ -116,7 +118,7 @@ export default function ApiKeysForm() {
 		apiKeyPreferencesStoreActions.preserveLocalPreference(
 			persistedUseOpenRouter,
 		);
-		void saveOpenRouterPreference
+		saveOpenRouterPreference
 			.mutateAsync({ value: persistedUseOpenRouter })
 			.catch(() => {
 				toast.error(
@@ -189,6 +191,9 @@ export default function ApiKeysForm() {
 			setEditingProvider(null);
 			setInitialUseOpenRouter(useOpenRouter);
 			toast.success("API key settings saved!");
+			await queryClient.invalidateQueries({
+				queryKey: openRouterCreditsQueryKey,
+			});
 		} catch {
 			toast.error("Could not save API keys. Please try again.");
 		}
@@ -200,6 +205,9 @@ export default function ApiKeysForm() {
 			setEditingProvider(null);
 			setApiKeys((previous) => ({ ...previous, [provider]: "" }));
 			toast.success("Saved API key removed.");
+			await queryClient.invalidateQueries({
+				queryKey: openRouterCreditsQueryKey,
+			});
 			return true;
 		} catch {
 			toast.error("Could not remove the saved API key.");

@@ -37,7 +37,7 @@ function SettingsPage() {
 								},
 							},
 						});
-						void navigate({ to: "/login" });
+						await navigate({ to: "/login" });
 					}}
 					size={isMobile ? "icon" : "default"}
 					variant="secondary"

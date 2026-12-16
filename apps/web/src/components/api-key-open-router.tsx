@@ -1,3 +1,4 @@
+import OpenRouterCredits from "./openrouter-credits";
 import { Label } from "./ui/label";
 import { Switch } from "./ui/switch";
 
@@ -19,6 +20,7 @@ export default function ApiKeyOpenRouter(props: Props) {
 				<p className="text-sm text-muted-foreground">
 					Route all AI model requests through OpenRouter
 				</p>
+				<OpenRouterCredits hasOpenRouterKey={props.hasOpenRouterKey} />
 				{isSwitchDisabled && (
 					<p className="text-xs text-destructive">
 						Please provide an OpenRouter API Key to enable this option.

@@ -77,8 +77,8 @@ export default function ModelMenuItem({ model, onSelect, showPin }: Props) {
 		<DropdownMenuItem
 			className="relative py-2.5 text-xs whitespace-nowrap"
 			disabled={!model.isAvailable}
-			onSelect={() => {
-				void onSelect(model);
+			onSelect={async () => {
+				await onSelect(model);
 			}}
 			onKeyDownCapture={handleSpacePin}
 		>

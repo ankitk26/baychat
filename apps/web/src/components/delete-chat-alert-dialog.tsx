@@ -63,7 +63,7 @@ export default function DeleteChatAlertDialog() {
 
 			if (isCurrentChatOpened) {
 				clearChat();
-				void navigate({ to: "/" });
+				navigate({ to: "/" }).catch(() => {});
 			}
 		},
 		onError: () => {

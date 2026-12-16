@@ -108,7 +108,9 @@ export default function ApiKeyInput(props: Props) {
 										</AlertDialogCancel>
 										<AlertDialogAction
 											disabled={props.isRemoving}
-											onClick={() => void handleConfirmRemove()}
+											onClick={async () => {
+												await handleConfirmRemove();
+											}}
 											variant="destructive"
 										>
 											{props.isRemoving ? "Removing…" : "Remove key"}

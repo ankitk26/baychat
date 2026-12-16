@@ -83,7 +83,7 @@ export default memo(function UserMessage({
 			},
 		});
 
-		void sendMessage(
+		sendMessage(
 			{
 				role: "user",
 				id: sourceMessageId,
@@ -98,7 +98,7 @@ export default memo(function UserMessage({
 					customSystemPrompt,
 				},
 			},
-		);
+		).catch(() => {});
 
 		setIsEditing(false);
 	};

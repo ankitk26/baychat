@@ -13,11 +13,13 @@ export const Route = createFileRoute("/share/$chatId")({
 		return { auth };
 	},
 	loader: ({ context, params }) => {
-		void context.queryClient.ensureQueryData(
-			confectQuery(api.messages.getSharedChatMessages, {
-				sharedChatUuid: params.chatId,
-			}),
-		);
+		context.queryClient
+			.ensureQueryData(
+				confectQuery(api.messages.getSharedChatMessages, {
+					sharedChatUuid: params.chatId,
+				}),
+			)
+			.catch(() => {});
 	},
 	component: RouteComponent,
 });

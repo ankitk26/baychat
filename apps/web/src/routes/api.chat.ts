@@ -374,9 +374,9 @@ const chatProgram = (request: Request) =>
 			)
 				return;
 			trialMessageReleased = true;
-			void fetchAuthMutation(toConvexRef(api.trial.releaseMessage), {
+			fetchAuthMutation(toConvexRef(api.trial.releaseMessage), {
 				periodStartedAt: trialPeriodStartedAt,
-			});
+			}).catch(() => {});
 		};
 
 		if (isTrial) {

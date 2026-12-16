@@ -148,28 +148,30 @@ export default function UserPromptInput(props: Props) {
 				prompt: messageText,
 			});
 
-			void props.sendMessage(
-				{
-					role: "user",
-					id: sourceMessageId,
-					parts: optimisticUserMessageParts,
-				},
-				{
-					body: {
-						model: selectedModel,
-						isWebSearchEnabled,
-						useOpenRouter: persistedUseOpenRouter,
-						chatId: props.chatId,
-						customSystemPrompt,
+			props
+				.sendMessage(
+					{
+						role: "user",
+						id: sourceMessageId,
+						parts: optimisticUserMessageParts,
 					},
-				},
-			);
+					{
+						body: {
+							model: selectedModel,
+							isWebSearchEnabled,
+							useOpenRouter: persistedUseOpenRouter,
+							chatId: props.chatId,
+							customSystemPrompt,
+						},
+					},
+				)
+				.catch(() => {});
 
 			setInput("");
 			clearAttachments();
 
 			if (!paramsChatId) {
-				void navigate({
+				await navigate({
 					to: "/chat/$chatId",
 					params: { chatId: props.chatId },
 				});
@@ -244,7 +246,7 @@ export default function UserPromptInput(props: Props) {
 				)}
 				onSubmit={(e) => {
 					e.preventDefault();
-					void handlePromptSubmit();
+					handlePromptSubmit().catch(() => {});
 				}}
 			>
 				<PromptAttachmentsInput
@@ -269,11 +271,11 @@ export default function UserPromptInput(props: Props) {
 						onKeyDown={(e) => {
 							if (e.key === "Enter" && !e.shiftKey) {
 								e.preventDefault();
-								void handlePromptSubmit();
+								handlePromptSubmit().catch(() => {});
 							}
 						}}
 						onPaste={(e) => {
-							void handlePaste(e);
+							handlePaste(e).catch(() => {});
 						}}
 						placeholder="Start the conversation..."
 						ref={textareaRef}

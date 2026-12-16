@@ -22,12 +22,14 @@ function initModalities() {
 	if (initStarted) return;
 	initStarted = true;
 
-	void getModelModalities().then((modalities) => {
-		modelModalitiesStore.setState(() => ({
-			modalities,
-			isLoaded: true,
-		}));
-	});
+	getModelModalities()
+		.then((modalities) => {
+			modelModalitiesStore.setState(() => ({
+				modalities,
+				isLoaded: true,
+			}));
+		})
+		.catch(() => {});
 }
 
 export function useModelModalities(openRouterModelId: string): InputModality[] {
