@@ -33,7 +33,7 @@ export default function DeleteAllChatsAlertDialog() {
 		onSuccess: () => {
 			toast.success("All messages deleted");
 			clearChat();
-			navigate({ to: "/" });
+			void navigate({ to: "/" });
 		},
 	});
 

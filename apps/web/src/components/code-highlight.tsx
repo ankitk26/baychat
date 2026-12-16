@@ -1,6 +1,6 @@
 import { CopyIcon, TextAlignLeftIcon } from "@phosphor-icons/react";
 import { useTheme } from "better-themes";
-import { type HTMLAttributes } from "react";
+import { type HTMLAttributes, type ReactNode } from "react";
 import { type ExtraProps } from "react-markdown";
 import ShikiHighlighter, { isInlineCode } from "react-shiki";
 import { toast } from "sonner";
@@ -14,6 +14,9 @@ import { Button } from "./ui/button";
 import { Toggle } from "./ui/toggle";
 
 type CodeHighlightProps = HTMLAttributes<HTMLElement> & ExtraProps;
+
+const isStringNode = (value: ReactNode): value is string =>
+	typeof value === "string";
 
 export default function CodeHighlight({
 	className,
@@ -32,7 +35,13 @@ export default function CodeHighlight({
 	const isInline: boolean | undefined = node
 		? isInlineCode(node as Parameters<typeof isInlineCode>[0])
 		: undefined;
-	const codeContent = String(children);
+	// SAFETY: react-markdown hands code blocks their text as a plain
+	// string, or a flat list whose text nodes are the code content.
+	const codeContent = Array.isArray(children)
+		? children.filter(isStringNode).join("")
+		: isStringNode(children)
+			? children
+			: "";
 
 	if (isInline) {
 		return (

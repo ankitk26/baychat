@@ -22,7 +22,7 @@ export default function BranchedChatIndicator(props: Props) {
 		e.stopPropagation();
 		clearChat();
 		if (props.chat.parentChat?.uuid) {
-			navigate({
+			void navigate({
 				to: "/chat/$chatId",
 				params: { chatId: props.chat.parentChat.uuid },
 			});

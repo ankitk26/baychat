@@ -37,7 +37,9 @@ export function usePinnedModels() {
 			}
 		},
 		onSettled: () => {
-			queryClient.invalidateQueries({ queryKey: pinnedModelsQuery.queryKey });
+			void queryClient.invalidateQueries({
+				queryKey: pinnedModelsQuery.queryKey,
+			});
 		},
 	});
 

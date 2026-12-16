@@ -1,5 +1,8 @@
-import { defineRule } from "@oxlint/plugins";
-import type { ESTree, SourceCode } from "@oxlint/plugins";
+import {
+	defineRule,
+	type ESTree,
+	type SourceCode,
+} from "vite-plus/lint/plugins";
 import { lexicalTypeParameterNames } from "../shared/lexical-type-parameters.ts";
 
 type Parameter = ESTree.ParamPattern;

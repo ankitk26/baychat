@@ -22,7 +22,7 @@ function initModalities() {
 	if (initStarted) return;
 	initStarted = true;
 
-	getModelModalities().then((modalities) => {
+	void getModelModalities().then((modalities) => {
 		modelModalitiesStore.setState(() => ({
 			modalities,
 			isLoaded: true,

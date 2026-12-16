@@ -148,7 +148,7 @@ export default function UserPromptInput(props: Props) {
 				prompt: messageText,
 			});
 
-			props.sendMessage(
+			void props.sendMessage(
 				{
 					role: "user",
 					id: sourceMessageId,
@@ -169,7 +169,7 @@ export default function UserPromptInput(props: Props) {
 			clearAttachments();
 
 			if (!paramsChatId) {
-				navigate({
+				void navigate({
 					to: "/chat/$chatId",
 					params: { chatId: props.chatId },
 				});
@@ -244,7 +244,7 @@ export default function UserPromptInput(props: Props) {
 				)}
 				onSubmit={(e) => {
 					e.preventDefault();
-					handlePromptSubmit();
+					void handlePromptSubmit();
 				}}
 			>
 				<PromptAttachmentsInput
@@ -269,11 +269,11 @@ export default function UserPromptInput(props: Props) {
 						onKeyDown={(e) => {
 							if (e.key === "Enter" && !e.shiftKey) {
 								e.preventDefault();
-								handlePromptSubmit();
+								void handlePromptSubmit();
 							}
 						}}
 						onPaste={(e) => {
-							handlePaste(e);
+							void handlePaste(e);
 						}}
 						placeholder="Start the conversation..."
 						ref={textareaRef}

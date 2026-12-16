@@ -83,7 +83,7 @@ export default memo(function UserMessage({
 			},
 		});
 
-		sendMessage(
+		void sendMessage(
 			{
 				role: "user",
 				id: sourceMessageId,

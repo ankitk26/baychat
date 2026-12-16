@@ -16,17 +16,16 @@
 		"types:web": "pnpm --filter web types",
 		"types:backend": "pnpm --filter @baychat/backend types",
 		"codegen": "pnpm --filter @baychat/backend codegen",
-		"check": "oxlint && oxfmt --write",
-		"fmt": "oxfmt",
-		"lint": "oxlint"
+		"check": "vp lint && vp fmt --write",
+		"fmt": "vp fmt",
+		"lint": "vp lint"
 	},
 	"devDependencies": {
 		"@baychat/config": "workspace:*",
 		"@oxlint/plugins": "1.98.0",
 		"convex": "catalog:",
-		"oxfmt": "^0.83.0",
-		"oxlint": "^1.98.0",
-		"typescript": "catalog:"
+		"typescript": "catalog:",
+		"vite-plus": "catalog:"
 	},
 	"packageManager": "pnpm@10.34.5"
 }

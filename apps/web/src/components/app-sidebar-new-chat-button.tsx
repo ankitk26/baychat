@@ -19,7 +19,7 @@ export default function AppSidebarNewChatButton() {
 
 	const handleNewChat = () => {
 		clearChat();
-		navigate({ to: "/" });
+		void navigate({ to: "/" });
 		if (isMobile) {
 			setOpenMobile(false);
 		}
