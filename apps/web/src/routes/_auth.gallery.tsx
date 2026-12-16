@@ -1,7 +1,7 @@
 import { ImagesIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import GeneratedImageViewer from "~/components/generated-image-viewer";
+import GalleryMasonry from "~/components/gallery-masonry";
 import PageShell from "~/components/page-shell";
 import { Skeleton } from "~/components/ui/skeleton";
 import { api } from "~/lib/confect-api";
@@ -44,17 +44,7 @@ function RouteComponent() {
 					<p className="text-sm">Generated images will appear here</p>
 				</div>
 			) : (
-				<div className="columns-2 gap-3 sm:columns-3 lg:columns-4 lg:gap-4">
-					{imageGenerations?.map((image) => (
-						<div key={image._id} className="mb-3 break-inside-avoid lg:mb-4">
-							<GeneratedImageViewer
-								alt="Generated"
-								imageUrl={image.generatedImageUrl}
-								storageId={image.storageId}
-							/>
-						</div>
-					))}
-				</div>
+				<GalleryMasonry images={imageGenerations ?? []} />
 			)}
 		</PageShell>
 	);
